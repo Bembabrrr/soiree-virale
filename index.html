@@ -5084,7 +5084,7 @@ function vidClose(){const o=$('#vidov');if(o){const e=$('#vidEl');if(e)e.pause()
 
 /* ================== v1.20 ==================
    Notes de mise à jour, anti-répétition durable, catégories partout, « Je connais pas », paires « nom en commun »… */
-const APP_VER='1.30';
+const APP_VER='1.31';
 document.head.insertAdjacentHTML('beforeend',`<style>
 .frz{width:50%;background:transparent;z-index:1;justify-content:flex-end;padding-bottom:58px}
 .frz.l{background:linear-gradient(90deg,#fb923c2e,transparent 75%);align-items:flex-start;padding-left:24px}
@@ -5092,6 +5092,8 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .frz small{font-size:15px;opacity:.9}
 .frflip,.frt{z-index:3}.frword,.frth{position:relative;z-index:0;pointer-events:none}
 .patch h4{margin:14px 0 6px;color:var(--cy)}.patch ul{margin:0;padding-left:18px}.patch li{margin:6px 0;line-height:1.35}
+.patchtop{position:sticky;top:-20px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-20px -18px 0;padding:14px 18px 8px;background:#12121d}.patchtop h3{margin:0}
+.patchx{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:#ffffff1f;color:#fff;font-size:20px;font-weight:900;cursor:pointer}
 #home .ver{cursor:pointer}
 </style>`);
 
@@ -5125,6 +5127,7 @@ const selTot=(c,k,items)=>items.filter(i=>c[k].includes(i.id)).reduce((s,i)=>s+i
 
 /* ---------- Notes de mise à jour ---------- */
 const PATCH=[
+['1.31','2 décembre 2026',["✕ Nouveautés : une croix en haut de la fenêtre pour la fermer sans tout faire défiler."]],
 ['1.22','29 novembre 2026',["🎰 Nouveau jeu : Objectif n°XXX ! Chacun son tour, citez des animés (ou des séries, films, mangas, célébrités, chansons) : l'appli connaît leur chiffre et l'additionne. Le plus proche de l'objectif gagne, et en mode « sans dépasser », qui dépasse a perdu.","🌐 Titre inconnu ? L'appli le cherche en ligne, sinon vous rentrez le chiffre à la main : il est gardé pour les prochaines parties.","👥 Objectif n°XXX se joue aussi en équipes, avec la vidéo animée et la vidéo TikTok d'exemple."]],
 ['1.21','29 novembre 2026',["🏷️ Nouveaux noms : Trouve l'espion devient « L'Infiltré », Le Faussaire devient « L'Imposteur dessin », et le Mentaliste devient « Mon perso est celui qui… ».","🕵️ Les trois Imposteur (classique, sur 10, dessin) se suivent sur l'accueil.","🎞️ Vidéos animées refaites avec les nouveaux noms."]],
 ['1.20','29 novembre 2026',[
@@ -5150,7 +5153,7 @@ const PATCH=[
 ['1.16','26 novembre 2026',["🧠 Le Quiz : chacun son tour, ou tous en même temps avec le QR code, et mode équipes."]],
 ['1.15','26 novembre 2026',["⚔️ Beaucoup plus de shōnen de combat, catégorie secrète, Inazuma Eleven."]],
 ['1.14','25 novembre 2026',["📺 Mode télé : un écran public pour toute la salle."]]];
-function patchOpen(){sfx.tap();openModal(`<h3>📝 Nouveautés</h3><div class="patch">${PATCH.map(([v,d,l],i)=>`<h4>${i?'':'🆕 '}Version ${v} <small style="color:var(--mu);font-weight:700">· ${d}</small></h4><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}</div><button class="btn" onclick="closeModal()">Super !</button>`)}
+function patchOpen(){sfx.tap();openModal(`<div class="patchtop"><h3>📝 Nouveautés</h3><button class="patchx" aria-label="Fermer" onclick="closeModal()">✕</button></div><div class="patch">${PATCH.map(([v,d,l],i)=>`<h4>${i?'':'🆕 '}Version ${v} <small style="color:var(--mu);font-weight:700">· ${d}</small></h4><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}</div><button class="btn" onclick="closeModal()">Super !</button>`)}
 {const ve=document.querySelector('#home .ver');if(ve){ve.innerHTML=`Soirée Virale · v${APP_VER} · <u>📝 Nouveautés</u>`;ve.onclick=patchOpen}}
 {const last=store.get('sv_lastver',null);if(last!==APP_VER){store.set('sv_lastver',APP_VER);setTimeout(()=>{if(stack.length<=1)patchOpen()},800)}}
 {const _rs=renders.settings;renders.settings=function(){_rs.apply(this,arguments);$('#setBox').insertAdjacentHTML('beforeend',`<h4 style="margin-top:18px">Mises à jour</h4><button class="btn ghost small" onclick="patchOpen()">📝 Nouveautés de la v${APP_VER}</button>`)}}
