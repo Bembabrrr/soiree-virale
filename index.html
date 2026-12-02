@@ -485,6 +485,7 @@ label.l{display:block;font-size:12.5px;color:var(--mu);font-weight:800;letter-sp
 <input type="file" id="fileIn" accept="image/*" style="display:none">
 <div class="toast" id="toast"></div>
 
+<script src="footrap_data.js"></script>
 <script>
 /* ================== DONNÉES ================== */
 const FILMS=['Harry Potter','Star Wars','Le Roi Lion','Titanic','Avengers','Spider-Man','Batman','La Reine des neiges','Shrek','Toy Story','Fast & Furious','Le Seigneur des anneaux','Pirates des Caraïbes','Jurassic Park','Intouchables','Les Minions','Avatar','Barbie','Oppenheimer','Le Parrain','Matrix','Joker','Retour vers le futur','Astérix : Mission Cléopâtre','Scarface','Dune','Inception','Interstellar','Black Panther','Iron Man','Le Monde de Nemo','Coco','Vaiana','Ratatouille','Cars','Moi, moche et méchant','Bienvenue chez les Ch\'tis','Les Visiteurs','La Haine','Taxi','OSS 117','Rocky','Gladiator','Top Gun','Mission impossible','James Bond','Hunger Games','Twilight','Le Loup de Wall Street','Le Voyage de Chihiro','Kung Fu Panda','Madagascar','L\'Âge de glace','Les Indestructibles','E.T.'];
@@ -819,7 +820,7 @@ function renderGame(){
     <div class="reveal ${(isImp&&G.mode==='none')||isWhite?'imp':''}" id="rev"><div class="hc"><span>🤫</span>Maintiens le doigt appuyé<br>pour voir ${G.mode==='none'||G.white?'ton rôle ou ton mot':'ton mot'}</div><div class="sc">${inner}</div></div>
     <button class="btn" id="nextBtn" ${G.seen?'':'disabled'} onclick="nextPlayer()">${G.i<n-1?"J'ai vu, au suivant ➜":"J'ai vu, on joue ! 🎉"}</button>`;
     const r=$('#rev');
-    const on=e=>{e.preventDefault();r.classList.add('show');if(!G.seen){G.seen=true;$('#nextBtn').disabled=false;vibe((isImp&&G.mode==='none')||isWhite?[60,40,60]:25)}};
+    const on=e=>{e.preventDefault();r.classList.add('show');if(!G.seen){G.seen=true;$('#nextBtn').disabled=false;vibe(25)}};
     const off=()=>r.classList.remove('show');
     r.addEventListener('pointerdown',on);['pointerup','pointerleave','pointercancel'].forEach(ev=>r.addEventListener(ev,off));
     r.addEventListener('contextmenu',e=>e.preventDefault());
@@ -1233,7 +1234,7 @@ function renderSpy(){
     <div class="reveal ${isSpy?'imp':''}" id="rev"><div class="hc"><span>🕵️</span>Maintiens le doigt appuyé<br>pour voir ton rôle</div><div class="sc">${inner}</div></div>
     <button class="btn" id="nextBtn" ${S.seen?'':'disabled'} onclick="spyNextDeal()">${S.i<n-1?"J'ai vu, au suivant ➜":"J'ai vu, on joue ! 🎉"}</button>`;
     const r=$('#rev');
-    const on=e=>{e.preventDefault();r.classList.add('show');if(!S.seen){S.seen=true;$('#nextBtn').disabled=false;vibe(isSpy?[60,40,60]:25)}};
+    const on=e=>{e.preventDefault();r.classList.add('show');if(!S.seen){S.seen=true;$('#nextBtn').disabled=false;vibe(25)}};
     const off=()=>r.classList.remove('show');
     r.addEventListener('pointerdown',on);['pointerup','pointerleave','pointercancel'].forEach(ev=>r.addEventListener(ev,off));
     r.addEventListener('contextmenu',e=>e.preventDefault());
@@ -2251,6 +2252,7 @@ let SHW=null;
 const shWords=()=>SHW||(SHW=new Set(UNIV.filter(isShU).flatMap(u=>u.chars||[]).concat((THEMES.find(t=>t.id==='anime')||{words:[]}).words,(THEMES.find(t=>t.id==='objanime')||{words:[]}).words)));
 const isShTheme=t=>!!t&&(t.grp==='sh'||t.id==='anime');
 
+if(window.FR_INIT)FR_INIT();/* v1.29 : Football + Rap FR (assets/footrap_data.js) */
 UNIV.forEach(u=>{if(u.anime){u.cmp=u.cmp||"plus fort que";u.rank=u.rank||PWR}if(u.chars)u.chars=[...new Set(u.chars.map(s=>s.trim()).filter(Boolean))]});
 
 /* ===== v1.6 : chaque univers devient un thème de L'Imposteur (et du Mentaliste), + un Mix animés ===== */
@@ -4926,12 +4928,27 @@ const CAT_TREE=[
   ['kids','🧸 Dessins animés, Disney & super-héros','cartoons disney heros'],
   ['jv','🎮 Jeux vidéo','jv jeuxv nintendo lol minecraft'],
   ['web','⭐ Stars & Internet','stars acteurs ytb apps']]],
+ ['foot','⚽ Football',[
+  ['star','⭐ Stars, légendes & trophées','foot legfoot f_bo f_att f_mid f_def f_gk mixfoot'],
+  ['champ','🏆 Joueurs par championnat','f_l1 f_pl f_liga f_sa f_bl'],
+  ['bleus','🐓 Équipe de France','f_bleus'],
+  ['monde','🌍 Sélections & joueurs du monde','f_nations f_afr f_sud f_jeunes'],
+  ['clubs','🏟️ Clubs, stades & culture supporters','clubs f_stades f_surnoms'],
+  ['hist','📺 Matchs, moments, transferts & compétitions','f_coupes f_matchs f_moments f_transf'],
+  ['coach','🧢 Entraîneurs, présidents, médias & arbitres','f_ent f_media'],
+  ['fem','👩 Foot féminin','f_fem'],
+  ['jv','🎮 Foot & jeux vidéo','f_fifa']]],
+ ['rapfr','🎤 Rap FR',[
+  ['top','⭐ Les incontournables','rapfr rap mixrapfr'],
+  ['era','📀 Par époque','r_old r_2000 r_nv r_drill'],
+  ['geo','📍 Par ville & pays','r_mars r_idf r_be'],
+  ['clan','👥 Groupes, duos & rappeuses','r_clans r_fem'],
+  ['art','💿 Albums, titres & coulisses','r_alb r_titres r_prod']]],
  ['mus','🎵 Musique',[
-  ['rap','🎤 Rap','rapfr rap rapus'],
+  ['rap','🎤 Rap US','rapus'],
   ['kpop','💜 K-pop','kpop kpopg kpopm kpopf kpopt'],
   ['pop','🎶 Pop, rock & autres styles','musique chantfr tubes rock electro latino afro instruments']]],
- ['spo','⚽ Sport',[
-  ['foot','⚽ Foot','foot clubs legfoot'],
+ ['spo','🏅 Sport',[
   ['other','🏅 Autres sports','sports sportifs nba f1 tennis combat rugby']]],
  ['vie','🍕 Vie quotidienne',[
   ['food','🍔 Bouffe & boissons','bouffe plats desserts boissons snacks fruitleg'],
@@ -5067,7 +5084,7 @@ function vidClose(){const o=$('#vidov');if(o){const e=$('#vidEl');if(e)e.pause()
 
 /* ================== v1.20 ==================
    Notes de mise à jour, anti-répétition durable, catégories partout, « Je connais pas », paires « nom en commun »… */
-const APP_VER='1.27';
+const APP_VER='1.30';
 document.head.insertAdjacentHTML('beforeend',`<style>
 .frz{width:50%;background:transparent;z-index:1;justify-content:flex-end;padding-bottom:58px}
 .frz.l{background:linear-gradient(90deg,#fb923c2e,transparent 75%);align-items:flex-start;padding-left:24px}
@@ -6906,5 +6923,14 @@ show('home');
 <!-- v1.26 : photos des persos dans les jeux (zone secrète, Sur le front, Quiz « Qui est ce perso ? ») : voir persophotos.js -->
 <script src="persoimg.js"></script>
 <script src="persophotos.js"></script>
+<script src="frimg.js"></script>
+<script src="frlie.js"></script>
+<script src="footrap.js"></script>
+<script src="sons.js"></script>
+<!-- v1.30 : jeux « Code Couleur » et « Hot Take » -->
+<script src="couleur_data.js"></script>
+<script src="couleur.js"></script>
+<script src="hot_data.js"></script>
+<script src="hot.js"></script>
 </body>
 </html>

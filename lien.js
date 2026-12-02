@@ -189,6 +189,7 @@ if(typeof PATCH!=='undefined'&&!PATCH.some(p=>p[0]===LIE_PATCH_VER2))PATCH.unshi
   "🔗 Plus de 600 liens (avant : 180), avec 6 à 14 persos possibles par lien : l'appli en tire quelques-uns au hasard.",
   "🔁 Fini les mêmes persos : l'appli se souvient des 500 derniers persos montrés et choisit d'abord ceux que vous n'avez pas vus.",
   "🆕 Nouvelles catégories : Animés récents (Solo Leveling, Frieren, Dandadan…), Animés de sport, Super-héros, K-pop (MONSTA X, ATEEZ, VIXX, B.A.P…), Pokémon, et plein de liens drôles en plus."]]);
+if(typeof PATCH!=='undefined'&&typeof APP_VER!=='undefined'){let e=PATCH.find(p=>p[0]===APP_VER);if(!e){e=[APP_VER,'30 novembre 2026',[]];PATCH.unshift(e)}if(APP_VER==='1.28')e[2].push("🖼️ Trouve le lien : 600 photos de persos en plus (K-pop, jeux vidéo, histoire, youtubeurs, Marvel…) : presque tous les persos ont maintenant leur photo.")}
 /* notes rangées de la plus récente à la plus ancienne (draft.js ajoute les siennes après ce fichier) */
 setTimeout(()=>{try{const v=s=>s.split('.').map(Number);PATCH.sort((a,b)=>{const x=v(a[0]),y=v(b[0]);for(let i=0;i<3;i++){const d=(y[i]||0)-(x[i]||0);if(d)return d}return 0})}catch(e){}},0);
 if(typeof renders!=='undefined'&&renders.home)renders.home();

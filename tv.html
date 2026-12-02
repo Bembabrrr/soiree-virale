@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Soirée Virale · Télé</title>
+<link rel="stylesheet" href="/app.css">
+<style>
+/* Page affichée par la télé (mode télé). JavaScript ES5 pour les vieux navigateurs de télé. */
+html,body{height:100%;overflow:hidden;margin:0}
+body{background-attachment:scroll}
+#tv{position:fixed;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;padding:2.4vh 2.2vw;box-sizing:border-box}
+.tvh{display:flex;align-items:center;height:11vh;flex-shrink:0;margin-bottom:2vh}
+.tvhl{display:flex;flex-direction:column;min-width:0;max-width:45%}
+.tvlogo{font-weight:900;font-size:2.1vh;letter-spacing:.35vh;color:var(--mu);text-transform:uppercase}
+.tvt{font-size:5.2vh;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tvturn{flex:1;text-align:center;font-size:3.8vh;font-weight:900;color:var(--cy);padding:0 2vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tvtm{min-width:17vh;padding:.6vh 2.6vh;border-radius:2.2vh;background:var(--card2);font-size:7.4vh;font-weight:900;text-align:center;border:.35vh solid var(--cy);box-shadow:0 0 3vh rgba(37,244,238,.35)}
+.tvtm.low{color:var(--pk);border-color:var(--pk);box-shadow:0 0 3vh rgba(254,44,85,.5);animation:tvbl 1s infinite}
+.tvbody{flex:1;display:flex;min-height:0}
+.tvb{width:24vw;background:var(--card);border-radius:2.6vh;padding:2.6vh 2.2vh;overflow:hidden;flex-shrink:0;margin-right:2vw;box-sizing:border-box}
+.tvb h3{margin:0 0 1.4vh;font-size:2.5vh;letter-spacing:.35vh;color:var(--mu);font-weight:900}
+.tvr{display:flex;align-items:center;padding:.9vh 0;font-size:3vh;font-weight:800}
+.tvr .av{margin-right:1.4vh;flex-shrink:0}
+.tvr .rk{width:4.4vh;text-align:center;color:var(--mu);font-weight:900;flex-shrink:0}
+.tvr .nm{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tvr .gn{font-size:2.3vh;color:var(--ok);font-weight:900;margin-left:1vh}
+.tvr .sc{font-weight:900;color:var(--cy);font-size:3.6vh;margin-left:1.2vh;min-width:5vh;text-align:right}
+.tvempty{color:var(--mu);font-size:2.6vh;line-height:1.4}
+.tvs{flex:1;position:relative;overflow:hidden}
+.tvfit{position:absolute;left:50%;top:0;width:520px;-webkit-transform-origin:50% 0;transform-origin:50% 0}
+.tvph{padding:6px 16px 16px}
+.tvph .row:empty{display:none}
+.tvval{display:inline-block;background:var(--card2);border-radius:12px;padding:8px 14px;font-weight:800;min-width:60px;text-align:center}
+.tvcenter{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.tvbig{font-size:17vh;line-height:1.1}
+.tvmsg{font-size:5.4vh;font-weight:900;max-width:85%;margin-top:3vh;line-height:1.25}
+.tvwho{font-size:4vh;color:var(--mu);font-weight:800;margin-top:3vh;display:flex;align-items:center;justify-content:center}
+.tvwho b{color:#fff;margin-left:1.4vh}
+.tvwho .av{margin-left:1.6vh}
+.tvbrand{font-size:13vh;font-weight:900;line-height:1.05;background:-webkit-linear-gradient(0deg,#25F4EE,#FE2C55);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tvsub{font-size:4vh;color:var(--mu);font-weight:800;margin-top:3vh}
+.tvnext{font-size:5vh;font-weight:900;margin-top:2vh}
+.tvoff{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(7,7,13,.92);display:none;flex-direction:column;align-items:center;justify-content:center;font-size:4.4vh;font-weight:900;text-align:center;z-index:9}
+.tvoff.on{display:flex}
+.tvoff small{display:block;font-size:2.8vh;color:var(--mu);margin-top:2vh}
+.tvhint{position:fixed;bottom:1.6vh;left:50%;-webkit-transform:translateX(-50%);transform:translateX(-50%);font-size:2.2vh;color:var(--mu);background:var(--card2);padding:1vh 2.4vh;border-radius:3vh;transition:opacity 1s}
+#vidbox{position:fixed;top:0;left:0;right:0;bottom:0;background:#000;z-index:20;display:flex;flex-direction:column;align-items:center}
+#vidbox .vidh{padding:1.6vh 2vw;text-align:center;flex-shrink:0}
+#vidbox .vidh b{display:block;font-size:4vh;font-weight:900}
+#vidbox .vidh span{font-size:2.4vh;color:var(--mu);font-weight:800}
+#vidbox video{flex:1;min-height:0;width:100%;height:100%;background:#000}
+.vidsnd{display:none;position:fixed;bottom:3vh;left:50%;-webkit-transform:translateX(-50%);transform:translateX(-50%);background:var(--card2);padding:1.4vh 3vh;border-radius:4vh;font-size:3vh;font-weight:900}
+.spoil:not(.open)::after{content:'🤫'!important}
+.tvlive{font-size:26vh;font-weight:900;line-height:1;color:var(--cy);text-shadow:0 0 6vh rgba(37,244,238,.45);font-variant-numeric:tabular-nums}
+.tvnoanim *{-webkit-animation:none!important;animation:none!important}
+.tvpop{-webkit-animation:tvpop .55s ease;animation:tvpop .55s ease}
+@-webkit-keyframes tvbl{50%{opacity:.45}}
+@keyframes tvbl{50%{opacity:.45}}
+@-webkit-keyframes tvpop{0%{-webkit-transform:scale(.9);opacity:0}100%{-webkit-transform:none;opacity:1}}
+@keyframes tvpop{0%{transform:scale(.9);opacity:0}100%{transform:none;opacity:1}}
+</style>
+</head>
+<body>
+<div id="tv">
+  <div class="tvh">
+    <div class="tvhl"><div class="tvlogo">Soirée Virale</div><div class="tvt" id="ttl">Soirée Virale</div></div>
+    <div class="tvturn" id="turn"></div>
+    <div class="tvtm" id="tm" style="display:none"></div>
+  </div>
+  <div class="tvbody">
+    <div class="tvb"><h3>🏆 CLASSEMENT</h3><div id="board"></div></div>
+    <div class="tvs" id="stage"></div>
+  </div>
+</div>
+<div class="tvoff" id="off">📡 Connexion au téléphone…<small>Vérifie que le mode télé est activé dans l'appli et que vous êtes sur le même Wi-Fi.</small></div>
+<div class="tvhint" id="hint">OK / clic = plein écran</div>
+<script>
+var ver = 0, lastKey = '', lastHtml = '', fails = 0, lastS = null, liveBase = 0, liveInt = null;
+function $(id) { return document.getElementById(id); }
+function liveTick() {
+  var e = $('live'); if (!e) return;
+  var s = Math.max(0, (new Date().getTime() - liveBase) / 1000);
+  e.innerHTML = s.toFixed(1).replace('.', ',') + ' s';
+}
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function avHtml(p, size) {
+  return '<div class="av" style="width:' + size + 'px;height:' + size + 'px;--c:' + esc(p.c) + ';font-size:' + Math.round(size * .52) + 'px">' +
+    (p.i ? '<img src="' + esc(p.i) + '">' : esc(p.e)) + '</div>';
+}
+function off(on) {
+  if (on) { fails++; if (fails >= 2) $('off').className = 'tvoff on'; }
+  else { fails = 0; $('off').className = 'tvoff'; }
+}
+function fit() {
+  var st = $('stage'), f = $('fit');
+  if (!f) return;
+  var W = st.clientWidth, H = st.clientHeight;
+  f.style.transform = f.style.webkitTransform = 'translateX(-50%)';
+  var h = f.offsetHeight || 1;
+  var k = Math.min(W / 520, H / h, 2.7);
+  f.style.top = Math.max(0, (H - h * k) / 2) + 'px';
+  f.style.transform = f.style.webkitTransform = 'translateX(-50%) scale(' + k + ')';
+}
+function renderBoard(b) {
+  var size = Math.round(window.innerHeight * .055), h = '';
+  if (!b || !b.length) { $('board').innerHTML = '<div class="tvempty">Ajoutez des joueurs dans l\'appli 👥</div>'; return; }
+  var medals = ['🥇', '🥈', '🥉'];
+  for (var i = 0; i < b.length && i < 12; i++) {
+    var p = b[i];
+    h += '<div class="tvr"><div class="rk">' + (medals[i] || (i + 1)) + '</div>' + avHtml(p, size) +
+      '<div class="nm">' + esc(p.n) + '</div>' + (p.g ? '<div class="gn">+' + p.g + '</div>' : '') + '<div class="sc">' + p.s + '</div></div>';
+  }
+  $('board').innerHTML = h;
+}
+/* Vidéo TikTok d'exemple envoyée depuis le téléphone : plein écran par-dessus tout */
+var vidN = -1, vidC = '';
+function vidShow(s) {
+  var o = $('vidbox');
+  if (!s) { if (o) { var v0 = $('tvvid'); if (v0) { try { v0.pause(); } catch (e) { } } o.parentNode.removeChild(o); } vidN = -1; vidC = ''; return; }
+  if (!o || vidN !== s.n) {
+    if (o) o.parentNode.removeChild(o);
+    o = document.createElement('div'); o.id = 'vidbox';
+    o.innerHTML = '<div class="vidh"><b>' + esc(s.t) + '</b><span>' + esc(s.who || '') + '</span></div><video id="tvvid" playsinline autoplay src="' + esc(s.src) + '"></video><div class="vidsnd" id="vidsnd">🔇 Appuie sur OK pour le son</div>';
+    document.body.appendChild(o); vidN = s.n; vidC = s.c;
+    var v = $('tvvid');
+    var p = v.play();
+    if (p && p.then) p.then(function () { }, function () { v.muted = true; v.play(); $('vidsnd').style.display = 'block'; });
+    v.onended = function () { $('vidsnd').innerHTML = '🎬 Fin de la vidéo'; $('vidsnd').style.display = 'block'; };
+    return;
+  }
+  if (s.c !== vidC) {
+    vidC = s.c; var v2 = $('tvvid'), k = s.c.split(':')[0];
+    if (k === 'restart') { v2.currentTime = 0; v2.play(); $('vidsnd').style.display = 'none'; }
+    else if (k === 'toggle') { if (v2.paused) v2.play(); else v2.pause(); }
+  }
+}
+function vidUnmute() { var v = $('tvvid'); if (v && v.muted) { v.muted = false; v.play(); var h = $('vidsnd'); if (h) h.style.display = 'none'; } }
+function render(s) {
+  if (!s || !s.m) return;
+  if (s.m === 'vid') { vidShow(s); return; }
+  vidShow(null);
+  lastS = s;
+  $('ttl').innerHTML = esc(s.m === 'idle' ? 'Soirée Virale' : s.t);
+  var tu = '';
+  if (s.turn) tu = s.turn.k === 'pass' ? '📱 Téléphone : ' + s.turn.t : s.turn.t;
+  $('turn').innerHTML = esc(tu);
+  var tm = $('tm');
+  if (s.tm) { tm.style.display = ''; tm.innerHTML = esc(s.tm); tm.className = 'tvtm' + (s.low ? ' low' : ''); }
+  else tm.style.display = 'none';
+  renderBoard(s.board);
+  var st = $('stage'), key = s.m + '|' + (s.g || '') + '|' + (s.ph || '') + '|' + (s.pub ? 1 : 0);
+  var changed = key !== lastKey;
+  /* Chrono aveugle : temps en direct, animé ici entre deux envois du téléphone */
+  if (s.live != null) {
+    liveBase = new Date().getTime() - s.live * 1000;
+    if (lastKey !== key + '|live' || !$('live')) st.innerHTML = '<div class="tvcenter"><div class="tvlive" id="live">0,0</div><div class="tvmsg">' + esc(s.lmsg || '') + '</div></div>';
+    if (!liveInt) liveInt = setInterval(liveTick, 50);
+    liveTick(); lastHtml = ''; lastKey = key + '|live'; return;
+  }
+  if (liveInt) { clearInterval(liveInt); liveInt = null; }
+  if (s.m === 'idle') {
+    if (changed || st.getAttribute('data-next') !== (s.next || '')) {
+      st.innerHTML = '<div class="tvcenter tvpop"><div class="tvbrand">Soirée Virale</div>' +
+        (s.next ? '<div class="tvsub">Prochain jeu</div><div class="tvnext">' + esc(s.next) + '</div>' : '<div class="tvsub">📱 Choisissez un jeu sur le téléphone</div>') + '</div>';
+      st.setAttribute('data-next', s.next || '');
+    }
+    lastHtml = '';
+  } else if (s.pub) {
+    if (changed || s.html !== lastHtml) {
+      st.innerHTML = '<div class="tvfit' + (changed ? '' : ' tvnoanim') + '" id="fit"><div class="tvph' + (changed && s.rev ? ' tvpop' : '') + '">' + s.html + '</div></div>';
+      lastHtml = s.html;
+      fit();
+      var imgs = st.getElementsByTagName('img');
+      for (var i = 0; i < imgs.length; i++) imgs[i].onload = fit;
+    }
+  } else {
+    var who = s.who ? '<div class="tvwho">📱 Le téléphone est chez ' + (s.wav ? s.wav : '') + '<b>' + esc(s.who) + '</b></div>' : '';
+    var html = '<div class="tvcenter' + (changed ? ' tvpop' : '') + '"><div class="tvbig">🤫</div><div class="tvmsg">' + esc(s.msg) + '</div>' + who + '</div>';
+    if (changed || html.replace(' tvpop', '') !== lastHtml) { st.innerHTML = html; lastHtml = html.replace(' tvpop', ''); }
+  }
+  lastKey = key;
+}
+function poll() {
+  var x = new XMLHttpRequest();
+  x.open('GET', '/state?v=' + ver + '&t=' + new Date().getTime(), true);
+  x.timeout = 35000;
+  x.onload = function () {
+    if (x.status === 200) {
+      try { var r = JSON.parse(x.responseText); ver = r.v; off(false); render(r.s); } catch (e) { }
+      setTimeout(poll, 30);
+    } else { off(true); setTimeout(poll, 1500); }
+  };
+  x.onerror = x.ontimeout = function () { off(true); setTimeout(poll, 1500); };
+  x.send();
+}
+function fullscreen() {
+  var d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen || d.mozRequestFullScreen || d.msRequestFullscreen;
+  try { if (f) f.call(d); } catch (e) { }
+  $('hint').style.opacity = 0;
+}
+document.addEventListener('keydown', function (e) { if (e.keyCode === 13) { fullscreen(); vidUnmute(); } });
+document.addEventListener('click', function () { fullscreen(); vidUnmute(); });
+window.addEventListener('resize', function () { fit(); if (lastS) renderBoard(lastS.board); });
+setTimeout(function () { $('hint').style.opacity = 0; }, 12000);
+poll();
+</script>
+</body>
+</html>

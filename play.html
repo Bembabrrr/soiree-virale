@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#07070d">
+<title>Soirée Virale · Quiz</title>
+<link rel="stylesheet" href="/app.css">
+<style>
+/* Page joueur du quiz « tous en même temps » (ouverte via le QR code, iPhone et Android, même Wi-Fi) */
+:root{--bg:#07070d;--card:#11111b;--card2:#1b1b2a;--cy:#25F4EE;--pk:#FE2C55;--vi:#A855F7;--mu:#9a9ab3;--ok:#22C55E}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(circle at 10% -5%,#25f4ee26,transparent 40%),radial-gradient(circle at 100% 35%,#fe2c5522,transparent 45%),var(--bg);color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+#app{max-width:520px;margin:0 auto;padding:16px 16px 40px;min-height:100vh;display:flex;flex-direction:column}
+.hd{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.lg{font-weight:900;font-size:20px;letter-spacing:-.5px;text-shadow:-2px -1px 0 var(--cy),2px 1px 0 var(--pk);flex:1}
+.me{background:var(--card2);border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px;max-width:55%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.big{font-size:64px;text-align:center;margin-top:30px}
+.msg{font-size:22px;font-weight:900;text-align:center;margin:14px 0 6px;line-height:1.3}
+.sub{color:var(--mu);text-align:center;font-size:15px;line-height:1.45}
+input.in{width:100%;background:var(--card2);border:2px solid transparent;border-radius:14px;padding:15px;color:#fff;font-size:19px;font-weight:800;outline:none;font-family:inherit;margin-top:16px;-webkit-appearance:none}
+input.in:focus{border-color:var(--cy)}
+.bt{display:block;width:100%;padding:16px;border:none;border-radius:17px;font-size:19px;font-weight:900;color:#fff;background:linear-gradient(90deg,var(--pk),#ff6a88);margin-top:14px;font-family:inherit;-webkit-appearance:none}
+.bt:active{transform:scale(.97)}
+.bt:disabled{opacity:.4}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--mu);font-weight:800;font-size:14px}
+.tm{min-width:62px;text-align:center;font-size:26px;font-weight:900;color:var(--cy);background:var(--card2);border-radius:14px;padding:4px 10px}
+.tm.low{color:var(--pk)}
+.cat{display:inline-block;background:#ffffff14;border-radius:999px;padding:5px 12px;font-weight:800;font-size:13px;margin-top:10px}
+.q{font-size:23px;font-weight:900;line-height:1.28;margin:14px 0 6px;text-align:center}
+.prop{background:var(--card);border:2px dashed #ffffff33;border-radius:16px;padding:12px;text-align:center;font-weight:900;font-size:20px;margin:8px 0}
+.prop small{display:block;color:var(--mu);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px}
+.opts{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
+.op{border:none;border-radius:18px;padding:16px 14px;font-size:18px;font-weight:900;color:#fff;text-align:left;display:flex;align-items:center;gap:12px;font-family:inherit;min-height:62px;-webkit-appearance:none}
+.op b{width:34px;height:34px;border-radius:10px;background:#0004;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.op:active{transform:scale(.97)}
+.c0{background:linear-gradient(135deg,#fe2c55,#b0179c)}.c1{background:linear-gradient(135deg,#2563eb,#7c3aed)}.c2{background:linear-gradient(135deg,#d97706,#ca8a04)}.c3{background:linear-gradient(135deg,#16a34a,#0f766e)}
+.vf{display:flex;gap:10px;margin-top:12px}.vf .op{flex:1;justify-content:center;font-size:22px;min-height:90px}
+.v1{background:linear-gradient(135deg,#16a34a,#065f46)}.v0{background:linear-gradient(135deg,#fe2c55,#9f1239)}
+.sent{background:var(--card);border-radius:20px;padding:22px 16px;text-align:center;margin-top:18px}
+.sent b{display:block;font-size:20px;margin-top:8px;word-break:break-word}
+.res{border-radius:22px;padding:22px 16px;text-align:center;margin-top:14px}
+.res.ok{background:linear-gradient(145deg,#14532d,#065f46);box-shadow:0 0 24px #22c55e55}
+.res.ko{background:linear-gradient(145deg,#4c0519,#3a0d1c);box-shadow:0 0 24px #fe2c5544}
+.res .e{font-size:54px}.res .t{font-size:26px;font-weight:900;margin-top:4px}.res .p{font-size:18px;font-weight:800;margin-top:6px}
+.good{background:var(--card);border-radius:16px;padding:12px 14px;margin-top:12px;text-align:center}
+.good small{display:block;color:var(--mu);font-weight:800;font-size:12px;letter-spacing:1.5px;text-transform:uppercase}
+.good b{font-size:21px;color:var(--cy);word-break:break-word}
+.lb{margin-top:14px}
+.lr{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:10px 12px;margin:7px 0;font-weight:800}
+.lr.me2{border:2px solid var(--cy)}
+.lr .r{width:30px;text-align:center;color:var(--mu);font-weight:900}
+.lr .n{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.lr .s{color:var(--cy);font-weight:900;font-size:18px}
+.chg{background:none;border:none;color:var(--cy);font-weight:800;font-size:14px;margin-top:18px;font-family:inherit;text-decoration:underline}
+.off{position:fixed;left:0;right:0;bottom:0;background:#fe2c55;color:#fff;text-align:center;font-weight:800;padding:10px;font-size:14px;display:none}
+.off.on{display:block}
+@keyframes pop{0%{transform:scale(.7);opacity:0}100%{transform:none;opacity:1}}
+.pop{animation:pop .35s ease}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="off" id="off">📡 Connexion perdue… même Wi-Fi que le téléphone de l'hôte ?</div>
+<script>
+var ver = 0, S = null, key = '', fails = 0, rx = 0, lastJoin = 0, editing = false;
+var LS = {}; try { LS = window.localStorage; } catch (e) { LS = {}; }
+function lget(k) { try { return LS.getItem(k); } catch (e) { return null; } }
+function lset(k, v) { try { LS.setItem(k, v); } catch (e) { } }
+var pid = lget('qz_pid');
+if (!pid) { pid = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); lset('qz_pid', pid); }
+var myName = lget('qz_name') || '';
+var mine = {}; /* réponse envoyée par question : n -> texte */
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function act(k, v) {
+  var x = new XMLHttpRequest();
+  x.open('GET', '/q/act?pid=' + encodeURIComponent(pid) + '&k=' + k + '&v=' + encodeURIComponent(v || '') + '&t=' + Date.now(), true);
+  x.send();
+}
+function vib(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { } }
+function inGame() { return S && S.pl && S.pl[pid]; }
+function kicked() { return S && S.kick && S.kick.indexOf(pid) >= 0; }
+function join() {
+  var i = $('nm'); var n = (i ? i.value : myName).replace(/\s+/g, ' ').trim().slice(0, 20);
+  if (!n) { if (i) i.focus(); return; }
+  myName = n; lset('qz_name', n); editing = false; lastJoin = Date.now(); act('join', n); key = ''; render();
+}
+function answer(v, label) {
+  if (!S || S.ph !== 'q' || mine[S.n] != null) return;
+  mine[S.n] = label; act('ans', v); vib(30); key = ''; render();
+}
+function sendLib() { var i = $('la'); var v = i ? i.value.trim() : ''; if (!v) { if (i) i.focus(); return; } answer(v, v); }
+function left() { if (!S || S.left == null) return null; return Math.max(0, Math.ceil(S.left - (Date.now() - rx) / 1000)); }
+function tick() { var e = $('tm'); var l = left(); if (e && l != null) { e.innerHTML = l; e.className = 'tm' + (l <= 3 ? ' low' : ''); } }
+function myTeam() { return S && S.teams && S.pl && S.pl[pid] ? S.teams[S.pl[pid] - 1] : null; }
+function board(hl) {
+  if (!S || !S.board || !S.board.length) return '';
+  var h = '<div class="lb">', md = ['🥇', '🥈', '🥉'];
+  if (S.teams) {
+    var ts = S.teams.slice().sort(function (a, b) { return b.s - a.s; }), mt = myTeam();
+    for (var j = 0; j < ts.length; j++) h += '<div class="lr' + (mt && mt.n === ts[j].n ? ' me2' : '') + '" style="font-size:17px"><div class="r">' + (md[j] || (j + 1)) + '</div><div class="n">' + esc(ts[j].n) + '</div><div class="s">' + ts[j].s + '</div></div>';
+    h += '<div class="sub" style="margin:12px 0 4px">Classement individuel</div>';
+  }
+  for (var i = 0; i < S.board.length && i < 30; i++) {
+    var b = S.board[i];
+    h += '<div class="lr' + (b.p === pid ? ' me2' : '') + '"><div class="r">' + (md[i] || (i + 1)) + '</div><div class="n">' + esc(b.n) + '</div><div class="s">' + b.s + '</div></div>';
+  }
+  return h + '</div>';
+}
+function myRank() { if (!S || !S.board) return 0; for (var i = 0; i < S.board.length; i++) if (S.board[i].p === pid) return i + 1; return 0; }
+function head() { var t = myTeam(); return '<div class="hd"><div class="lg">Soirée Virale</div>' + (myName ? '<div class="me">' + (t ? t.e : '😎') + ' ' + esc(myName) + '</div>' : '') + '</div>'; }
+function render() {
+  var app = $('app');
+  var joined = inGame();
+  var k = !S ? 'none' : (!S.on ? 'wait' : (kicked() ? 'kick' : (!joined || editing ? 'join' : S.ph + '|' + S.n + '|' + (mine[S.n] != null ? 1 : 0) + '|' + (S.ph === 'a' || S.ph === 'end' || S.ph === 'lobby' ? JSON.stringify(S.board) + JSON.stringify(S.teams || '') : '') + '|' + S.pl[pid])));
+  if (k === key) { tick(); return; }
+  var wasJoin = key.indexOf('join') === 0 && k === 'join';
+  key = k;
+  if (wasJoin) return; /* ne pas effacer le prénom en cours de saisie */
+  var h = head();
+  if (k === 'none') h += '<div class="big">📡</div><div class="msg">Connexion au téléphone de l\'hôte…</div>';
+  else if (k === 'wait') h += '<div class="big pop">⏳</div><div class="msg">Pas encore de quiz en cours</div><div class="sub">Garde cette page ouverte : elle se met à jour toute seule dès que l\'hôte lance le quiz « tous en même temps ».</div>';
+  else if (k === 'kick') h += '<div class="big">🚪</div><div class="msg">L\'hôte t\'a retiré de la partie</div>';
+  else if (k === 'join') {
+    h += '<div class="big pop">🧠</div><div class="msg">Rejoins le quiz !</div><div class="sub">Écris ton prénom (le même que dans l\'appli si tu y es déjà, pour garder tes points).</div>' +
+      '<input class="in" id="nm" maxlength="20" autocomplete="off" autocapitalize="words" placeholder="Ton prénom" value="' + esc(myName) + '"><button class="bt" onclick="join()">🚀 Rejoindre</button>';
+  } else {
+    var ph = S.ph, q = S.q || {};
+    if (ph === 'lobby') h += '<div class="big pop">✅</div><div class="msg">Tu es dans la partie !</div><div class="sub">En attente du lancement par l\'hôte…</div>' + board() + '<button class="chg" onclick="editing=true;key=\'\';render()">✏️ Changer de prénom</button>';
+    else if (ph === 'q') {
+      h += '<div class="meta"><span>Question ' + S.n + (S.N ? '/' + S.N : '') + '</span><span class="tm" id="tm">' + (left() == null ? '∞' : left()) + '</span></div>' +
+        '<div style="text-align:center"><span class="cat">' + esc(q.cat || '') + '</span></div><div class="q pop">' + esc(q.q) + '</div>';
+      if (mine[S.n] != null) h += '<div class="sent pop">🔒 Réponse envoyée<b>' + esc(mine[S.n]) + '</b><div class="sub" style="margin-top:8px">Attends la révélation…</div></div>';
+      else if (q.f === 'vf') h += '<div class="prop"><small>Réponse proposée</small>' + esc(q.prop) + '</div><div class="vf"><button class="op v1" onclick="answer(\'1\',\'✅ Vrai\')">✅ Vrai</button><button class="op v0" onclick="answer(\'0\',\'❌ Faux\')">❌ Faux</button></div>';
+      else if (q.f === 'lib') h += '<input class="in" id="la" maxlength="60" autocomplete="off" placeholder="Ta réponse"><button class="bt" onclick="sendLib()">📨 Envoyer</button>';
+      else { h += '<div class="opts">'; for (var i = 0; i < (q.o || []).length; i++) h += '<button class="op c' + i + '" onclick="answer(\'' + i + '\',this.getAttribute(\'data-l\'))" data-l="' + esc(q.o[i]) + '"><b>' + 'ABCD'.charAt(i) + '</b>' + esc(q.o[i]) + '</button>'; h += '</div>'; }
+    } else if (ph === 'a') {
+      var r = (S.res || {})[pid];
+      if (r) h += '<div class="res ' + (r.ok ? 'ok' : 'ko') + ' pop"><div class="e">' + (r.ok ? '🎉' : (r.none ? '⏰' : '😬')) + '</div><div class="t">' + (r.ok ? 'Bonne réponse !' : (r.none ? 'Trop tard !' : 'Raté !')) + '</div><div class="p">' + (r.ok ? '+' + r.pts + ' pt' + (r.pts > 1 ? 's' : '') : '0 pt') + '</div></div>';
+      h += '<div class="good"><small>La bonne réponse</small><b>' + esc(S.good) + '</b></div>';
+      var rk = myRank(); if (rk) h += '<div class="sub" style="margin-top:12px">Tu es <b style="color:#fff">' + (rk === 1 ? '1er 🏆' : rk + 'e') + '</b> sur ' + S.board.length + '</div>';
+      h += board();
+    } else if (ph === 'end') {
+      var rk2 = myRank();
+      h += '<div class="big pop">' + (rk2 === 1 ? '🏆' : rk2 === 2 ? '🥈' : rk2 === 3 ? '🥉' : '🏁') + '</div><div class="msg">' + (rk2 === 1 ? 'Tu as gagné !' : 'Fin du quiz') + '</div>' + (rk2 ? '<div class="sub">Tu termines ' + (rk2 === 1 ? '1er' : rk2 + 'e') + ' sur ' + S.board.length + '</div>' : '') + board();
+    } else h += '<div class="big">⏳</div><div class="msg">Ça arrive…</div>';
+  }
+  app.innerHTML = h;
+  if (k === 'join') { var nm = $('nm'); if (nm) nm.onkeydown = function (e) { if (e.keyCode === 13) join(); }; }
+  var la = $('la'); if (la) { la.onkeydown = function (e) { if (e.keyCode === 13) sendLib(); }; }
+}
+function onState(s) {
+  S = s; rx = Date.now();
+  /* nouvelle partie ou retour : on se réinscrit tout seul avec le prénom gardé */
+  if (S && S.on && myName && !inGame() && !kicked() && !editing && Date.now() - lastJoin > 2500) { lastJoin = Date.now(); act('join', myName); }
+  if (S && S.ph === 'q' && S.n !== onState.n) { onState.n = S.n; vib(60); }
+  render();
+}
+function poll() {
+  var x = new XMLHttpRequest();
+  x.open('GET', '/q/state?v=' + ver + '&t=' + Date.now(), true);
+  x.timeout = 30000;
+  x.onload = function () {
+    if (x.status === 200) { fails = 0; $('off').className = 'off'; try { var r = JSON.parse(x.responseText); ver = r.v; onState(r.s); } catch (e) { } setTimeout(poll, 20); }
+    else fail();
+  };
+  x.onerror = x.ontimeout = fail;
+  x.send();
+}
+function fail() { fails++; if (fails >= 2) $('off').className = 'off on'; setTimeout(poll, 1500); }
+setInterval(tick, 250);
+render();
+poll();
+</script>
+</body>
+</html>
