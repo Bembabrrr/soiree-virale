@@ -146,3 +146,183 @@ const CN_ANIME=[
 ['con','div','🔎','Détective Conan','Conan|Shinichi|Ran|Kogoro|Agasa|Haibara|Nœud papillon|Montre anesthésiante|Organisation noire|Gin|Kaito Kid|Skateboard|APTX|Heiji|Inspecteur Megure|Lunettes traceuses']
 ];
 const CN_AGROUPS=[['big','🔥 Les incontournables'],['sh','⚔️ Shōnen & animés connus'],['old','🏯 Vieux & moins connus'],['ie','⚽ Inazuma Eleven'],['div','🎴 Autres animés']];
+
+/* ===== v1.33 : nouveaux thèmes ===== */
+CN_CLASSIC.push(
+['foot','🥅','Football',`Mbappé|Real Madrid|Bernabéu|Vinicius|Bellingham|Galactiques
+Messi|Argentine|Ballon d'or|Inter Miami|Barcelone|La Masia
+Ronaldo|Portugal|Siuuu|Al-Nassr|Manchester|Quintuple
+PSG|Parc des Princes|Dembélé|Ultras|Qatar|Classique
+Marseille|Vélodrome|Virage|OM|Droit au but|Mistral
+Coupe du monde|Trophée|Mascotte|Finale|Hymne|Sélectionneur
+Mercato|Transfert|Agent de joueur|Clause|Prêt|Recrue
+Gardien de but|Arrêt|Poteau|Lucarne|Dégagement|Parade
+Carton rouge|VAR|Hors-jeu|Sifflet|Faute|Expulsion
+Dribbleur|Petit pont|Roulette|Passement de jambes|Sombrero|Virgule
+Zidane|Coup de boule|Volée|Ballon rond|Brésil 98|Entraîneur
+Angleterre|Liverpool|Arsenal|Anfield|Premier League|Derby
+Tir au but|Corner|Coup franc|Mur|Surface|Prolongation`],
+['rapmu','🎤','Rap & musique',`Jul|Signe|Claquettes-chaussettes|OVNI|Tchikita|13 organisé
+Booba|Pirates|92i|Clash|Octogone|Duc
+Ninho|Disque de diamant|Destin|Essonne|Millions|Certification
+Studio|Beatmaker|Instru|Autotune|Mixage|Cabine
+Freestyle|Punchline|Rime|Flow|Couplet|Open mic
+Album|Single|Featuring|Pochette|Streaming|Vinyle
+DJ|Platine|Boîte de nuit|Remix|Basses|Mix
+Gims|Lunettes noires|Sexion|Bella|Sapés|Stade de France
+Aya Nakamura|Djadja|Pookie|Reine|Aulnay|Copines
+Hip-hop|Graffiti|Breakdance|Casquette|Baggy|Ghetto-blaster
+Reggae|Jamaïque|Dreadlocks|Rasta|Marley|Sound system
+Chorale|Voix|Micro d'argent|Karaoké|Mélodie|Fausse note
+Tournée|Billetterie|Fosse|Première partie|Rappel|Loges`],
+['pays','🧭','Pays & villes',`Italie|Rome|Gondole|Pâtes|Colisée|Vespa
+Espagne|Flamenco|Taureau|Paella|Madrid|Sangria sans alcool
+Angleterre royale|Londres|Big Ben|Parapluie|Bus rouge|Reine d'Angleterre
+États-Unis|New York|Statue de la Liberté|Dollar|Hollywood|Taxi jaune
+Chine|Muraille|Panda|Baguettes|Lanterne|Kung-fu
+Brésil|Rio|Carnaval|Samba|Amazonie|Favela
+Maroc|Couscous|Souk|Djellaba|Marrakech|Tajine
+Algérie|Alger|Fennec|Casbah|Raï|Sahara
+Sénégal|Dakar|Thiéboudienne|Teranga|Baobab|Lutteur
+Mali|Bamako|Tombouctou|Boubou|Bogolan|Griot
+Turquie|Istanbul|Bazar|Loukoum|Bosphore|Hammam
+Inde|Taj Mahal|Curry|Sari|Gange|Éléphant sacré
+Russie|Moscou|Matriochka|Kremlin|Chapka|Sibérie
+Émirats|Dubaï|Gratte-ciel|Pétrole|Burj Khalifa|Yacht
+Mexique|Tacos|Sombrero mexicain|Aztèque|Guacamole|Mariachi
+Canada|Érable|Élan|Montréal|Caribou|Hockey`],
+['web','📲','Internet & réseaux',`TikTok|Tendance|Danse virale|Pour toi|Duo|Scroll
+YouTube|Abonné|Pouce|Vignette|Chaîne YouTube|Cloche
+Twitch|Live|Chat en direct|Donation|Streamer|Modérateur
+Snapchat|Flamme Snap|Filtre|Story|Capture d'écran|Bitmoji
+Instagram|Hashtag|Like|Influenceur|Reel|Partenariat
+Twitter|Tweet|Fil d'actu|Ratio|Tendances France|Oiseau bleu
+WhatsApp|Groupe|Vocal|Vu|Emoji|Statut
+Google|Recherche|Cookies|Navigateur|Onglet|Historique
+Hacker|Piratage|Arnaque|Hameçonnage|Antivirus|Pare-feu
+Mème|Troll|Buzz|Polémique|Commentaire|Bad buzz
+Wifi|Box internet|Fibre|Débit|Code wifi|Bug
+IA|Chatbot|Algorithme|Prompt|Robot virtuel|Deepfake
+Achat en ligne|Colis|Panier d'achat|Livreur|Code promo|Retour`],
+['jv','🎮','Jeux vidéo',`Mario|Champignon rouge|Plombier|Bowser|Peach|Tuyau
+Minecraft|Creeper|Pioche|Bloc de terre|Ender Dragon|Redstone
+Fortnite|Skin|Bus de combat|Tempête|Top 1|V-Bucks
+GTA|Braquage|Los Santos|Étoiles de recherche|Cheat code|Mission secondaire
+FC 26|Ultimate Team|Pack|Carte TOTY|Manette cassée|FUT Champions
+Call of Duty|Sniper|Killstreak|Lobby|Réapparition|Zombies nazis
+Zelda|Link|Triforce|Épée de légende|Hyrule|Rubis
+Sonic|Anneaux dorés|Hérisson|Vitesse|Eggman|Tails
+Tetris|Brique|Ligne|Pixel|Arcade|Game Boy
+Among Us|Imposteur|Vent|Réunion d'urgence|Vaisseau|Suspect
+Clash Royale|Élixir|Couronne dorée|Arène|Coffre magique|Géant
+Rocket League|Voiture-fusée|But aérien|Boost|Démolition|Freestyle aérien
+League of Legends|Nexus|Jungler|Champion LoL|Ranked|Tour de défense`],
+['films','🎬','Films & séries',`Disney|Mickey|Château de Disney|Parc d'attractions|Dessin animé|Walt
+Le Roi Lion|Simba|Scar le lion|Hakuna Matata|Timon|Rocher
+La Reine des neiges|Elsa|Olaf|Libérée|Anna la princesse|Palais de glace
+Aladdin|Génie|Lampe magique|Tapis volant|Jasmine|Jafar
+Harry Potter|Poudlard|Cicatrice|Vif d'or|Choixpeau|Voldemort
+Star Wars|Sabre laser|Dark Vador|Jedi|Yoda|La Force
+Marvel|Iron Man|Thanos|Gant de l'infini|Bouclier de Captain|Hulk
+Spider-Man|Araignée|Toile|Gratte-ciel new-yorkais|Piqûre radioactive|Venom
+Titanic|Naufrage|Iceberg géant|Proue|Paquebot|Violoniste
+Jurassic Park|Raptor|Moustique dans l'ambre|Enclos|ADN|Clôture électrique
+Squid Game|Poupée géante|Survêtement vert|Biscuit|Un deux trois soleil|Cagnotte
+Stranger Things|Onze|Monde à l'envers|Démogorgon|Années 80|Talkie-walkie
+Money Heist|Masque Dalí|Combinaison rouge|Professeur|Hôtel de la monnaie|Otage
+Pirates des Caraïbes|Jack Sparrow|Perle noire|Kraken|Rhum interdit|Boussole magique
+Toy Story|Woody|Buzz l'Éclair|Jouet|Andy|Vers l'infini`],
+['enfance','🧸','Enfance 2000',`Cour de récré|Billes|Marelle|Corde à sauter|Élastique|Chat perché
+Beyblade|Toupie|Lanceur|Stade de toupie|Bit-beast|Tyson
+Carte Pokémon|Brillante|Échange|Classeur|Booster|Doublon
+Nintendo DS|Stylet|Nintendogs|PictoChat|Cartouche|Double écran
+MSN|Wizz|Pseudo|Skyblog|Webcam|Déconnecté
+Bonbons à 1 centime|Boulangère|Tête brûlée|Carambar|Malabar|Roudoudou
+Dessin animé du matin|Gulli|Totally Spies|Titeuf|Bob l'éponge|Tartine devant la télé
+Scoubidou|Tamagotchi|Yo-yo|Hand spinner|Diabolo|Mini-skate
+Goûter|BN|Compote|Pom'Potes|Brique de lait|Choco
+Rentrée|Trousse|Stylo quatre couleurs|Effaceur|Agenda|Blanco
+Colonie de vacances|Veillée|Boum|Slow|Correspondant|Dortoir
+Jeux de société|Uno|Monopoly|Docteur Maboul|Puissance 4|Qui est-ce
+Téléphone à clapet|Sonnerie polyphonique|Snake|Forfait|SMS|Infrarouge`],
+['hist','🏛️','Histoire & mythes',`Rome antique|César|Gladiateur|Légion|Toge|Sénat
+Grèce antique|Zeus|Olympe|Athènes|Philosophe|Spartiate
+Gaulois|Astérix|Menhir|Druide|Sanglier rôti|Vercingétorix
+Vikings|Drakkar|Thor|Marteau de Thor|Casque à cornes|Pillage
+Méduse la Gorgone|Persée|Minotaure|Labyrinthe|Cyclope|Hercule
+Troie|Cheval de Troie|Achille|Talon d'Achille|Ulysse|Sirènes
+Révolution|Guillotine|Bastille|Marie-Antoinette|Cocarde|Louis XVI
+Napoléon|Empereur|Waterloo|Bicorne|Sainte-Hélène|Conquête
+Guerre mondiale|Tranchée|Débarquement|Résistance|Bunker|Armistice
+Grandes découvertes|Colomb|Caravelle|Carte au trésor|Nouveau Monde|Longue-vue
+Empire du Mali|Mansa Moussa|Or du Sahel|Caravane de sel|Manden|Soundiata
+Mayas|Calendrier maya|Temple|Jade|Sacrifice|Cité perdue
+Âge de pierre|Mammouth|Silex|Peinture rupestre|Homme des cavernes|Massue
+Archéologie|Fouille|Relique|Pinceau|Parchemin|Manuscrit`]
+);
+
+/* ===== v1.33 : plus de mots par animé ===== */
+const CN_MORE={
+op:'Robin|Franky|Brook|Jinbe|Usopp|Ace|Barbe Blanche|Barbe Noire|Amiral|Escargophone|Thousand Sunny|Grand Line|Prime|Dressrosa',
+nar:'Minato|Jiraya|Orochimaru|Hinata Hyûga|Rock Lee|Shikamaru|Madara|Pain|Susanoo|Mode Ermite|Bandeau frontal|Multiclonage|Tsunade|Zabuza',
+db:'Gohan|Trunks|Krilin|Tortue Géniale|Bulma|C-18|Beerus|Whis|Ultra Instinct|Salle du temps|Namek|Kaio-ken|Saiyan|Videl',
+ble:'Orihime|Renji|Toshiro|Yoruichi|Ulquiorra|Grimmjow|Yhwach|Zangetsu|Hueco Mundo|Shunpo|Capitaine-commandant|Yamamoto Genryûsai|Kon|Arrancar',
+jjk:'Nanami|Maki Zenin|Panda exorciste|Inumaki|Geto|Choso|Mahoraga|Vide infini|Sceau|Objet maudit|Lycée d\'exorcisme|Kenjaku|Yuta|Rika',
+ds:'Giyu|Shinobu|Kanao|Tengen|Mitsuri|Obanai|Muichiro|Gyomei|Sanemi|Genya|Kokushibo|Doma|Masque de renard|Village des forgerons',
+mha:'Kirishima|Tsuyu|Iida|Momo|Mirko|Overhaul|Toga|All For One|Costume de héros|Examen de licence|Festival sportif|Stain|Mineta|Aizawa',
+hxh:'Biscuit Krueger|Feitan|Chrollo|Ging|Neferpitou|Komugi|Gungi|Hatsu|Examen Hunter|York Shin|Bungee Gum|Chaîne du jugement|Illumi|Kite',
+snk:'Sasha|Jean|Conny|Historia|Annie|Bertholdt|Sieg|Gabi|Titan assaillant|Titan bestial|Éclaireurs|Serum|Paradis|Cape verte',
+bc:'Luck|Magna|Vanessa|Finral|Gauche|Secre|Dante|Zenon|Vangeance|Aube Dorée|Royaume de Clover|Royaume du Diamant|Épée géante|Gordon',
+csm:'Himeno|Kishibe|Angel Devil|Beam|Quanxi|Santa Claus|Démon requin|Démon du futur|Démon de la guerre|Cordon de démarrage|Primal|Katana Man|Démon obscurité|Nayuta',
+ft:'Makarov|Mirajane|Jubia|Luxus|Gildarts|Jellal|Mavis|Carla|Lector|Aquarius|Loke|Grand Tournoi de magie|Salamandre|Marque de guilde',
+bl:'Kaiser|Hiori|Karasu|Otoya|Aryu|Gagamaru|Raichi|Niko|Anri|Prison Blue Lock|Pied gauche|Bastard München|Ubers|Flow du buteur',
+hq:'Sugawara|Daichi|Asahi|Tanaka|Yamaguchi|Ushijima|Atsumu|Hoshiumi|Shiratorizawa|Aoba Johsai|Inarizaki|Fukurodani|Service flottant|Tournoi de printemps',
+dn:'Soichiro|Matsuda|Mikami|Takada|Raye Penber|Naomi|Roi Shinigami|Royaume des Shinigami|Page arrachée|Wammy\'s House|SPK|Chaîne aux poignets|Potato chips au porc|Montre piégée',
+fma:'King Bradley|Gluttony|Lust|Greed|Père des homonculus|Riza|Hughes|Izumi|Hohenheim|Ling|Mei|Alchimiste d\'État|Échange équivalent|Resembool',
+jojo:'Kakyoin|Avdol|Iggy|Okuyasu|Koichi|Kira Yoshikage|Bruno|Mista|Jolyne|Pucci|Gyro|Crazy Diamond|Golden Experience|Road Roller',
+tg:'Hide|Amon|Nishiki|Hinami|Tsukiyama|Eto|Uta|Yomo|Yoshimura|Haise Sasaki|Qs|Rinkaku|Cellules RC|Roi borgne',
+opm:'Metal Bat|Bofoy|Atomic Samurai|Puri-Puri|Drive Knight|Metal Knight|Roi des profondeurs|Mosquito Girl|Docteur Genus|Psykos|Orochi|Homme aquatique|Licence de héros|Entraînement quotidien',
+sl:'Go Gun-Hee|Choi Jong-In|Baek Yoon-Ho|Thomas André|Jinah|Tusk|Greed ombre|Double donjon|Statue géante|Quête journalière|Guilde des chasseurs|Porte rouge|Marché noir des gemmes|Kamish',
+yyh:'Keiko|Yukina|Younger Toguro|Itsuki|Mukuro de l\'enfer|Yomi|Raizen|Jin du vent|Chu|Rinku|Fouet végétal|Épée spirituelle|Troisième œil|Makai',
+ss:'Mu|Aiolia|Shaka|Milo|Camus|Aphrodite|Deathmask|Saga|Marine|Shina|Excalibur dorée|Poussière de diamant|Chevalier de bronze|Asgard',
+hnk:'Mamiya|Fudo|Juza|Ryuga|Falco|Kaioh|Hyo|Ken-Oh|Kokuoh|Sept étoiles|Cent fissures|Motard punk|Empereur|Village assoiffé',
+sk:'Tamao|Jeanne|Marco|Nichrom|Silva|Kalim|Jun Tao|Ren Tao|Bason|Tokagero|Kororo|Mosuke|Furyoku|Tokyo des chamans',
+reb:'Kyoko|Haru|Ryohei|Chrome Dokuro|Bianchi|Dino|Byakuran|Shoichi|Squalo|Belphegor|Arcobaleno|Balle de mort|Namimori|Combat des anneaux',
+gin:'Tsukuyo|Kondo|Sacchan|Otae|Hasegawa|Otose|Catherine|Yamazaki|Kamui|Umibozu|Kabukicho|Shogun|Justaway|Joi',
+se:'Tsubaki|Liz|Patty|Spirit|Sid|Marie|Asura|Chrona|Ragnarok|Free|Eruka|Résonance des âmes|Œuf de Kishin|Lune qui saigne',
+dgm:'Bookman|Komui|Reever|Miranda|Krory|Tyki Mikk|Lero|Jasdero|Mugen|Marteau géant|Crown Clown|Quatorzième|Golem|Ordre noir',
+magi:'Ugo|Kassim|Zagan|Amon le Djinn|Baal|Hakuei|Kougyoku|Koha|Yamraiha|Sharrkan|Masrur|Sindria|Métal vessel royal|Donjon conquis',
+fire:'Iris|Vulcain|Lisa|Princesse Hibana|Burns|Leonard|Haumea|Charon|Inca|Shô|Link rapide|Tekkyo|Troisième génération|Pilier de feu',
+drs:'Yuzuriha|Suika|Kinro|Ginro|Ruri|Hyoga le lancier|Minami|Francois|Ukyo|Xeno|Stanley|Acide nitrique|Perseus|Lune lointaine',
+wt:'Reiji|Konami|Torimaru|Shiori|Tachikawa|Kazama|Miwa|Ninomiya|Hyuse|Kitora|Escudo|Spider|Kogetsu|Aftokrator',
+ie:'Nathan Swift|Kevin Dragonfly|Jack Wallside|Bobby Shearer|Erik Eagle|Xavier Foster|Jordan Greenway|David Samford|Celia Hills|Nelly Raimon|Manchot Empereur|Frappe du Dragon|Académie Royal|Zeus Collège',
+iego:'JP|Aitor Cazador|Ryoma|Skie Blue|Fei Rune|Beta|Alpha|Gamma|Hector Helio|Samguk Han|Wanda Esprit|Lancelot Keshin|El Dorado|Seconde Génération',
+pk:'Salamèche|Carapuce|Bulbizarre|Lucario|Rayquaza|Magicarpe|Léviator|Ectoplasma|Pierre|Professeur Chen|Ligue Pokémon|Attaque tonnerre|Méga-évolution|Hautes herbes',
+ygo:'Téa|Tristan|Bakura|Mai|Dartz|Magicienne des Ténèbres|Dragon Noir aux yeux rouges|Slifer|Obélisque|Râ|Polymérisation|Points de vie|Royaume des duellistes|Anneau du Millénium',
+sao:'Leafa|Lisbeth|Silica|Agil|Eugeo|Kayaba|Yuuki|Death Gun|Excalibur d\'ALO|Cardinal|Dark Repulser|Épée rose bleue|Guilde du Chat noir|Château volant',
+cg:'Shirley|Rivalz|Milly|Todoh|Ohgi|Villetta|Cornelia|Euphemia|Charles|Marianne|Jeremiah|Sakuradite|Académie Ashford|Guren',
+fri:'Sein|Flamme la mage|Qual|Denken|Wirbel|Land|Laufen|Kanne|Lawine|Statue du héros|Fleurs bleues|Donjon des ruines|Mage de première classe|Balance de l\'obéissance',
+eva:'Ritsuko|Kaji|Toji Suzuhara|Hikari|Eva-00|Eva-02|SEELE|Dogme central|Berserk|Taux de synchro|Prise ombilicale|Second Impact|Tokyo-3|Projet de complémentarité',
+con:'Sonoko|Ayumi|Genta|Mitsuhiko|Vermouth|Bourbon|Akai|Amuro|Kazuha|Sera|Ballon extensible|Ceinture à ballons|Badge détective|Agence Mouri'
+};
+CN_ANIME.forEach(s=>{if(CN_MORE[s[0]])s[4]+='|'+CN_MORE[s[0]]});
+
+/* ===== v1.33 : nouvelles séries ===== */
+CN_ANIME.push(
+['bor','sh','🔩','Boruto','Boruto|Sarada|Mitsuki|Kawaki|Himawari|Sumire|Chocho|Inojin|Shikadai|Momoshiki|Isshiki|Karma|Jôgan|Kara|Amado|Delta|Boro|Koji Kashin|Code le disciple|Outil ninja scientifique|Académie ninja|Katasuke|Jigen|Ada|Daemon|Ôtsutsuki|Konohamaru|Examen Chûnin'],
+['knb','sh','🏀','Kuroko\'s Basket','Kuroko|Kagami|Aomine|Kise|Midorima|Murasakibara|Akashi|Seirin|Génération des miracles|Sixième homme|Passe fantôme|Zone|Œil de l\'empereur|Tir à trois points|Riko|Momoi|Hyuga Junpei|Kiyoshi|Izuki|Touou|Kaijo|Shutoku|Rakuzan|Yosen|Winter Cup|Misdirection|Nigou|Copie parfaite'],
+['skd','sh','🛒','Sakamoto Days','Sakamoto|Shin le télépathe|Lu Shaotang|Nagumo|Shishiba|Osaragi|Aoi|Hana|Ordre des tueurs|Supérette|JCC|Slur|Heisuke|Piisuke|Gaku|Kamihate|Prime sur la tête|Embonpoint|Télépathie|Tueur à la retraite|Natsuki|Hyo le colosse|Takamura|Kindaka|Labo clandestin|Parc d\'attractions Sugar'],
+['ddd','sh','👽','Dandadan','Momo Ayase|Okarun|Turbo Mémé|Seiko|Aira|Jiji|Vamola|Kinta|Acrobate soyeux|Evil Eye|Serpoïdes|Yôkai|Extraterrestre|Boules d\'or|Maneki-neko possédé|Pouvoirs psychiques|Mantis Shrimp|Zuma|Sanjome|Mode Turbo|Ovni|Tunnel hanté|Rin Sawaki|Nessie'],
+['k8','sh','🦖','Kaiju n°8','Kafka|Reno|Mina Ashiro|Kikoru|Hoshina|Narumi|Isao|Force de défense|Kaiju n°9|Kaiju n°10|Combinaison de combat|Nettoyeur de carcasses|Noyau|Puissance libérée|Iharu|Aoi Kaguragi|Haruichi|Hache géante|Doubles lames|Alerte kaiju|Fortitude|Arme numérotée|Examen d\'entrée|Mini kaiju volant'],
+['vin','div','🛶','Vinland Saga','Thorfinn|Thors|Askeladd|Canute|Thorkell|Einar|Bjorn|Leif|Ylva|Helga|Floki|Sweyn|Jomsvikings|Knörr|Vinland|Islande|Danemark|Berserker|Dagues jumelles|Esclave|Champ de blé|Ketil|Snake le garde|Hild|Gudrid|Je n\'ai pas d\'ennemis'],
+['mob','div','🥄','Mob Psycho 100','Mob|Reigen|Fossette|Ritsu|Teruki|Tsubomi|Dimple|Serizawa|Sho Suzuki|Toichiro|Club de body|Club de télépathie|Médium arnaqueur|Compteur à 100%|Cuillère tordue|Exorcisme au sel|Griffe|Psycho-hélice|Brocoli géant|Cure-dent massant|Musashi|Mezato|Tome Kurata|Shigeo'],
+['spy','div','🥜','Spy x Family','Loid|Yor|Anya|Bond le chien|Franky l\'informateur|Cacahuètes|Eden|Damian|Becky|Sylvia|Yuri Briar|Fiona|Twilight|Princesse Ronce|Étoile Stella|Foudre Tonitrus|Opération Strix|Westalis|Ostania|Télépathe|Henderson|Élégant|WISE|Stylets|Garden|Bondman'],
+['tr','sh','🏍️','Tokyo Revengers','Takemichi|Mikey|Draken|Baji|Chifuyu|Mitsuya|Kazutora|Kisaki|Hanma|Hinata Tachibana|Naoto|Toman|Valhalla|Moebius|Tenjiku|Black Dragon|Moto Babu|Voyage dans le temps|Uniforme brodé|Tatouage dragon|Dorayaki|Peh-yan|Smiley|Angry|Inui|Izana'],
+['sds','sh','🐷','Seven Deadly Sins','Meliodas|Elizabeth Liones|Ban|Harlequin|Diane|Gowther|Merlin|Escanor|Hawk|Boar Hat|Dix Commandements|Chevaliers sacrés|Liones|Zeldris|Estarossa|Hendrickson|Gilthunder|Trésor sacré|Rhitta|Chastiefol|Soleil de midi|Péché de la colère|Elaine|Forêt du roi des fées|Full Counter|Camelot'],
+['msh','sh','🏋️','Mashle','Mash|Finn|Lance Crown|Dot Barrett|Lemon|Rayne Ames|Abel|Wirth|Innocent Zero|Choux à la crème|Muscles|Sans magie|Easton|Marque sur le visage|Visionnaire divin|Balai volant|Dortoir Adler|Wahlberg|Orter|Delisaster|Haltères|Protéines|Kaldo|Margaret Macaron'],
+['ac','div','🐙','Assassination Classroom','Koro-sensei|Nagisa|Karma Akabane|Kayano|Karasuma|Irina|Classe 3-E|Lune détruite|Tentacules|Mach 20|Couteau anti-professeur|Balles BB|Collège Kunugigaoka|Itona|Ritsu l\'IA|Principal Asano|Kataoka|Isogai|Sugino|Okuda|Shiro|Faucheur|Voyage à Kyoto|Gelée géante'],
+['tpn','div','🍼','The Promised Neverland','Emma|Norman|Ray|Isabella|Don|Gilda|Phil|Krone|Grace Field|Orphelinat|Numéro tatoué|Livraison|Ferme à humains|Little Bunny|Minerva|Mujika|Sonju|Yugo|Abri souterrain|Goldy Pond|Évasion|Stylo à indices|Traqueur|Clôture'],
+['aoex','div','🔵','Blue Exorcist','Rin Okumura|Yukio|Shiemi|Suguro|Shima|Konekomaru|Izumo|Mephisto|Amaimon|Shura|Satan|Flammes bleues|Kurikara|Académie Vraie Croix|Kuro le chat démon|Familier|Gehenna|Assiah|Arthur Auguste|Père Fujimoto|Porte de Géhenne|Illuminati|Tamer|Docteur aria'],
+['rez','div','⏪','Re:Zero','Subaru|Emilia|Rem la servante|Ram|Béatrice|Puck|Roswaal|Felt|Reinhard|Wilhelm|Crusch|Priscilla|Anastasia|Julius Juukulius|Petelgeuse|Retour par la mort|Sorcière de l\'envie|Baleine blanche|Sanctuaire d\'Echidna|Manoir|Capitale royale|Élection royale|Otto|Garfiel|Elsa l\'éventreuse|Lapins géants'],
+['onk','div','🌟','Oshi no Ko','Aqua|Ruby|Ai Hoshino|Kana|Akane|Mem-cho|B-Komachi|Idole|Réincarnation|Yeux étoilés|Agence Ichigo|Miyako|Gorou|Sarina|Téléréalité|Tokyo Blade|Réalisateur Gotanda|Paparazzi|Penlight|Dôme|Audition|Fan obsessionnel|Mensonge|Hikaru Kamiki']
+);

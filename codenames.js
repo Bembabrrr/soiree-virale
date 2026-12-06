@@ -88,7 +88,11 @@ function cnBuild(g,cats,diff,first){
 }
 
 /* ---------- réglages ---------- */
+const CN_NEW=['foot','rapmu','pays','web','jv','films','enfance','hist','bor','knb','skd','ddd','k8','vin','mob','spy','tr','sds','msh','ac','tpn','aoex','rez','onk'];
 function cnConf(g){const c=nc(g);if(!c.cnDiff)c.cnDiff='m';if(c.cnTime===undefined)c.cnTime=0;if(!c.cnT)c.cnT={};if(!c.cnTurn)c.cnTurn=[0,0];
+  /* v1.33 : les nouveaux thèmes sont cochés d'office si tout l'ancien choix l'était */
+  if(!c.cn133){c.cn133=1;const ids=cnItems(g).map(i=>i.id),neu=ids.filter(id=>CN_NEW.includes(id));
+    if(Array.isArray(c.cnCats)&&ids.filter(id=>!neu.includes(id)).every(id=>c.cnCats.includes(id)))c.cnCats=ids}
   selFix(c,'cnCats',cnItems(g));return c}
 function cnTeams(c){
   const ids=c.sel.filter(id=>playerById(id)),t={r:[],b:[]};
@@ -272,4 +276,6 @@ if(typeof NA_TXT!=='undefined')NA_TXT.cn=["Deux équipes, 25 mots, un chef par �
      <button data-cat="ded" class="gcard g-cna" onclick="nxOpen('cna')"><span class="badge">NOUVEAU</span><div class="ge">🎴</div><div><h3>Codenames Animé</h3><p>Persos, techniques, objets et lieux d'animés sur la grille.</p></div></button>`)}
 if(typeof PATCH!=='undefined'){let e=PATCH.find(p=>p[0]==='1.32');if(!e){e=['1.32','6 décembre 2026',[]];PATCH.unshift(e)}
   e[2].push("🗝️ Nouveau jeu : Codenames ! Et 🎴 Codenames Animé (persos, techniques, objets, lieux). Grille 5×5, 3 niveaux de difficulté (plus c'est dur, plus les mots sont liés), clé des chefs par QR code, sur le téléphone, ou directement sur leur écran en ligne.")}
+if(typeof PATCH!=='undefined'){let e=PATCH.find(p=>p[0]==='1.33');if(!e){e=['1.33','6 décembre 2026',[]];PATCH.unshift(e)}
+  e[2].push("🗝️ Codenames : 8 nouveaux thèmes (Football, Rap & musique, Pays & villes, Internet, Jeux vidéo, Films & séries, Enfance 2000, Histoire & mythes). 🎴 Version animée : environ 30 mots par série et 16 nouvelles séries.")}
 if(typeof renders!=='undefined'&&renders.home)renders.home();
