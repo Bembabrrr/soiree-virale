@@ -524,7 +524,7 @@ function naLoadCfgs(){
     saveCfg();saveMenCfg();store.set('sv_spycfg',spyCfg);saveNx()}
 }
 /* jeux cachés dans le volet « Sans animés » */
-function naHidden(g){if(g==='dra'||(g==='obj'&&!NA_OBJ))return true;if(g==='obj')return false;const d=NX[g];if(d&&!d.free){try{return nxUnivs(g).filter(u=>!u.custom).length<2}catch(e){return true}}return false}
+function naHidden(g){if(g==='dra'||g==='cna'||(g==='obj'&&!NA_OBJ))return true;if(g==='obj')return false;const d=NX[g];if(d&&!d.free){try{return nxUnivs(g).filter(u=>!u.custom).length<2}catch(e){return true}}return false}
 function naSet(on,quiet){
   on=!!on;if(on===NA.on)return;
   try{saveCfg();saveMenCfg();store.set('sv_spycfg',spyCfg);saveNx()}catch(e){}

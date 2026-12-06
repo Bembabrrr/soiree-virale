@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codenames : la clé du chef</title>
+<style>
+body{margin:0;background:#0f0d16;color:#fff;font:16px/1.4 system-ui,sans-serif;text-align:center;padding:16px}
+h1{font-size:20px;margin:6px 0}
+#g{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;max-width:420px;margin:14px auto}
+#g div{aspect-ratio:1;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:26px;border:2px solid #ffffff22}
+.r{background:#d92d45}.b{background:#1f66d6}.n{background:#8b8478}.x{background:#000;border-color:#ff3b3b!important}
+p{color:#b9b4c8;font-size:14px;max-width:420px;margin:8px auto}
+</style>
+</head>
+<body>
+<h1 id="t">🤫 Réservé aux chefs</h1>
+<div id="g"></div>
+<p>Même ordre que les mots : ligne par ligne, de gauche à droite.<br>🔴 rouge · 🔵 bleu · gris = neutre · 💀 assassin</p>
+<p>Ne montre pas cet écran. Nouvelle partie = rescanne le QR code.</p>
+<script>
+function show(){
+  var h=(location.hash||'').slice(1),g=document.getElementById('g'),t=document.getElementById('t');
+  if(!/^[rb][rbnx]{25}$/.test(h)){t.textContent='Scanne le QR code affiché par l\'appli.';g.innerHTML='';return}
+  t.textContent=(h[0]==='r'?'🔴 Les Rouges':'🔵 Les Bleus')+' commencent';
+  g.innerHTML=h.slice(1).split('').map(function(c){return '<div class="'+c+'">'+(c==='x'?'💀':'')+'</div>'}).join('');
+}
+window.onhashchange=show;show();
+</script>
+</body>
+</html>
