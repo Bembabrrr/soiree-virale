@@ -119,9 +119,21 @@ const tourInfo=()=>{
   const g=byId(TOUR.list[TOUR.i]);return '🏆 Tournoi · jeu '+(TOUR.i+1)+'/'+TOUR.list.length+' : '+(g?g.emoji+' '+g.name:TOUR.list[TOUR.i]);
 };
 const onTour=()=>{const sc=document.querySelector('.screen.active');return !!sc&&sc.id==='tour'};
-if(typeof tvState==='function'){const _ts=tvState;tvState=function(){
+// Pendant un jeu du tournoi : bandeau « Tournoi · jeu i/N » et points du tournoi à la place des scores totaux
+const tourRun=()=>!!TOUR&&TOUR.phase==='run';
+const tourTag=()=>{const g=byId(TOUR.list[TOUR.i]);return '🏆 Jeu '+(TOUR.i+1)+'/'+TOUR.list.length};
+const gainByName=n=>{const p=players.find(x=>x.name===n);return p?gain(p.id):null};
+function tourWrap(st,arr){
+  if(!st||!tourRun()||onTour())return st;
+  if(st.t)st.t=tourTag()+' · '+st.t;
+  if(st.m==='idle'&&st.next)st.next=tourTag()+' · '+st.next;
+  if(st.board)st.board=st.board.map(b=>{
+    if(arr){const g=gainByName(b[0]);return g==null?b:[b[0],b[1],b[2],g,b[4]]}
+    const g=gainByName(b.n);if(g==null)return b;const o=Object.assign({},b);o.s=g;return o}).sort((a,b)=>arr?b[3]-a[3]:b.s-a.s);
+  return st;
+}if(typeof tvState==='function'){const _ts=tvState;tvState=function(){
   if(onTour()){return {m:'idle',next:tourInfo(),board:ranking().map(x=>{const o=tvPl(x.p.id,{});o.s=x.g;o.g=x.g;return o}).sort((a,b)=>b.s-a.s)}}
-  return _ts.apply(this,arguments)}}
+  return tourWrap(_ts.apply(this,arguments),false)}}
 if(typeof olScreen==='function'){const _os=olScreen;olScreen=function(){
   if(onTour()){return {m:'idle',next:tourInfo(),board:ranking().map(x=>[x.p.name,x.p.emoji||'😎',x.p.color,x.g,x.g]).sort((a,b)=>b[3]-a[3])}}
-  return _os.apply(this,arguments)}}})();
+  return tourWrap(_os.apply(this,arguments),true)}}})();
