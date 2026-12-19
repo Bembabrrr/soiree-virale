@@ -78,6 +78,9 @@ function o3Actor(c){
     if(g==='reg'||g==='per'){if(['board','q','gpick'].includes(ph))return secAsker();if(ph==='gconf')return X.target}
     if(g==='hot'&&X.mode==='def'&&(ph==='htake'||ph==='htalk'))return X.spk;
     if(g==='men'&&ph==='board')return menCfg.arb||null;
+    if(g==='lie'&&(ph==='lsee'||ph==='lwrite'))return X.arb;
+    if(g==='mdp'&&(ph==='show2'||(ph==='show'&&X.diff)||ph==='show'))return ph==='show2'?X.giver[1]:X.giver[0];
+    if(g==='blind'&&ph==='bans')return X.who;
   }catch(e){}
   return null}
 {const _au=olAuto;olAuto=function(){
@@ -100,25 +103,15 @@ function o3Hide(fn){const el=document.getElementById('olxHostCard');let p=null,n
 {const _h=olHoldState;olHoldState=function(){const a=arguments;return o3Hide(()=>_h.apply(null,a))}}
 {const _s=olScreen;olScreen=function(){const a=arguments;return o3Hide(()=>_s.apply(null,a))}}
 
-/* carte de l'hôte, sans « passe le téléphone » quand tous les autres sont connectés */
-function o3HostCard(){
-  if(OL.role!=='host'||!OL.me)return;
-  const c=olxGame();if(!c||!c.box||!olxSolo(c.ids))return;
-  let el=c.box.querySelector('#olxHostCard'),card=null;
-  if(!O3.R)try{card=olxCard(c,OL.me)}catch(e){}
-  if(!card){if(el)el.remove();return}
-  if(!el){el=document.createElement('div');el.id='olxHostCard';c.box.insertBefore(el,c.box.children[1]||null)}
-  olxCardRender(el,card,true)}
-
 /* ================================================================ BOUTON « PRÊT » */
-function o3GateBox(g){return $(g==='imp'?'#gameBox':g==='spy'?'#spyBox':'#nxBox')}
+function o3GateBox(g){return $(g==='imp'?'#gameBox':g==='spy'?'#spyBox':g==='men'?'#menBox':'#nxBox')}
 function o3GateIntercept(g){
-  if(OL.role!=='host')return false;
-  const st=g==='imp'?G:g==='spy'?S:X;if(!st)return false;
+  if(OL.role!=='host'||o3DealKind(g))return false;
+  const st=g==='imp'?G:g==='spy'?S:g==='men'?M:X;if(!st)return false;
   if(st.phase!=='pass'){if(st._rdy)delete st._rdy;if(O3.R&&O3.R.st===st)O3.R=null;return false}
   if(O3.R&&O3.R.st===st){o3GateDraw();return true}
   if(st._rdy||settings.ready===false)return false;
-  if(g!=='imp'&&g!=='spy'&&!(olxSecG(g)&&X.secret))return false;
+  if(g!=='imp'&&g!=='spy'&&g!=='men'&&!(olxSecG(g)&&X.secret))return false;
   if((st.i||0)!==0)return false;
   const ids=(st.ids||[]).slice();if(!ids.some(olxOnline))return false;
   st._rdy='w';O3.R={st,g,ids,ready:{},id:Math.random().toString(36).slice(2,7)};o3GateDraw();return true}
@@ -130,7 +123,7 @@ function o3GateDraw(){
   b.innerHTML=`<div class="top"><button class="iconb" onclick="back()">✕</button><h2>Prêts ?</h2></div><div class="hint center" style="margin-top:0">Chacun appuie sur « Prêt » sur son téléphone. Les secrets arrivent quand tout le monde est prêt.</div>
   <div class="sec">${rows}</div>${R.ids.includes(OL.me)&&!R.ready[OL.me]&&!OLX.local[OL.me]?'<button class="btn cy" onclick="o3GateMe()">✅ Je suis prêt</button>':''}
   <button class="btn ghost small" onclick="o3GateForce()">▶ Lancer sans attendre</button>`}
-function o3GateGo(){const R=O3.R;if(!R)return;O3.R=null;R.st._rdy='ok';sfx.ok();try{if(R.g==='imp')renderGame();else if(R.g==='spy')renderSpy();else renderNx()}catch(e){console.error(e)}}
+function o3GateGo(){const R=O3.R;if(!R)return;O3.R=null;R.st._rdy='ok';sfx.ok();try{if(R.g==='imp')renderGame();else if(R.g==='spy')renderSpy();else if(R.g==='men')renderMen();else renderNx()}catch(e){console.error(e)}}
 function o3GateCheck(){const R=O3.R;if(!R)return;if(o3GateNeed(R).every(id=>R.ready[id]))o3GateGo();else o3GateDraw()}
 function o3GateMe(){if(O3.R)O3.R.ready[OL.me]=true;sfx.tap();o3GateCheck()}
 function o3GateForce(){confirmBox('Lancer sans attendre ceux qui ne sont pas prêts ?','Lancer',o3GateGo)}
@@ -155,43 +148,50 @@ const O3SIM={
       view:()=>({kind:'text',t:'🔥 Balance tes hot takes',hint:'Drôle, tranchée, qui fait débattre. Elle restera anonyme.',n:X.wn}),
       apply:v=>{if(!v.length)return false;const tmp=[];for(let k=0;k<X.wn;k++){const i=document.createElement('input');i.id='hotW'+k;i.value=v[k]||'';i.style.display='none';document.body.appendChild(i);tmp.push(i)}
         try{hotWrite()}finally{tmp.forEach(e=>e.remove())}return true}}]};
-function o3Ad(){if(!X)return null;const L=O3SIM[X.g];if(!L)return null;return L.find(a=>a.ph.includes(X.phase))||null}
+function o3Ad(){let c;try{c=tvCtx()}catch(e){return null}if(!c||c.idle)return null;const L=O3SIM[c.g];if(!L)return null;return L.find(a=>a.ph.includes(c.ph)||(a.pre&&a.pre.includes(c.ph)))||null}
 function o3SimSt(A){const tk=A.tok()||A;if(!O3.SM||O3.SM.tok!==tk||O3.SM.a!==A)O3.SM={tok:tk,a:A,ans:{},id:++O3.sidN};return O3.SM}
-function o3SimOn(){try{const c=tvCtx();return !c.idle&&c.g===X.g}catch(e){return false}}
+const o3Done=(A,S,id,k)=>A.keep?S.ans[id]!==undefined:(k<A.idx()||S.ans[id]!==undefined);
+const o3Rr=A=>A.box==='#menBox'?renderMen():renderNx();
 function o3Process(){
-  if(OL.role!=='host'||!X||!o3SimOn())return false;
+  if(OL.role!=='host')return false;
   let n=0;
-  while(n++<40){
+  while(n++<80){
     const A=o3Ad();if(!A)return false;
+    const st=A.st?A.st():X;if(!A.ph.includes(st.phase))return false;
     const vs=A.voters(),cur=vs[A.idx()];if(!cur)return false;
     if(!olxOnline(cur)){
-      if(cur===OL.me&&olxSolo(vs)&&X.phase===A.ph[0])X.phase=A.ph[1];
+      if(cur===OL.me&&olxSolo(vs)&&st.phase===A.ph[0]){if(A.jump)A.jump();else st.phase=A.ph[1]}
       return false}
     const S=o3SimSt(A);
     if(S.ans[cur]===undefined){o3Wait(A,S,vs);return true}
-    const v=S.ans[cur],i0=A.idx();let ok=false;
-    delete S.ans[cur];O3.ap++;
+    const v=S.ans[cur],i0=A.idx(),ph0=st.phase;let ok=false;
+    if(!A.keep)delete S.ans[cur];O3.ap++;
     try{ok=A.apply(v,cur)}catch(e){console.error(e)}finally{O3.ap--}
-    if(!ok||A.idx()===i0)return false}
+    if(!ok){delete S.ans[cur];return false}
+    if(A.idx()===i0&&st.phase===ph0){delete S.ans[cur];return false}}
   return false}
 function o3Wait(A,S,vs){
-  const b=$('#nxBox');if(!b)return;
-  const rows=vs.map((id,k)=>{const p=playerById(id);if(!p)return '';const done=k<A.idx()||S.ans[id]!==undefined,on=olxOnline(id);
-    return `<div class="olxrow">${av(p,38)}<div class="nm">${esc(p.name)}</div>${done?'<span class="st ok">✅ Répondu</span>':on?`<button class="btn ghost" onclick="OLX.local['${id}']=1;renderNx()">📲 Répondre ici</button>`:'<span class="st">📱 sur ce téléphone, après</span>'}</div>`}).join('');
+  const b=$(A.box||'#nxBox');if(!b)return;
+  const rows=vs.map((id,k)=>{const p=playerById(id);if(!p)return '';const done=o3Done(A,S,id,k),on=olxOnline(id);
+    return `<div class="olxrow">${av(p,38)}<div class="nm">${esc(p.name)}</div>${done?'<span class="st ok">✅ Répondu</span>':on?`<button class="btn ghost" onclick="OLX.local['${id}']=1;o3Rr(o3Ad())">📲 Répondre ici</button>`:'<span class="st">📱 sur ce téléphone, après</span>'}</div>`}).join('');
   b.innerHTML=`<div class="top"><button class="iconb" onclick="back()">✕</button><h2>${esc(A.title)}</h2></div><div class="hint center" style="margin-top:0"><b>Tout le monde répond en même temps</b>, chacun sur son téléphone.</div><div class="sec">${rows}</div>`}
 function o3SimBuild(pid){
-  if(OL.role!=='host'||!X||!o3SimOn())return null;
+  if(OL.role!=='host')return null;
   const A=o3Ad();if(!A)return null;const vs=A.voters(),pos=vs.indexOf(pid);if(pos<0||!olxOnline(pid))return null;
-  if(pos<A.idx())return {view:{k:'html',h:'<div class="olxv"><h3>✅ Merci !</h3><div class="olxr">On attend les autres…</div></div>'},full:1};
-  const S=o3SimSt(A),done=vs.filter((id,k)=>k<A.idx()||S.ans[id]!==undefined).length;
+  const S=o3SimSt(A);
+  if(S.ans[pid]===undefined&&o3Done(A,S,pid,pos))return {view:{k:'html',h:'<div class="olxv"><h3>✅ Merci !</h3><div class="olxr">On attend les autres…</div></div>'},full:1};
+  const done=vs.filter((id,k)=>o3Done(A,S,id,k)).length;
   return {view:Object.assign({k:'sim',sid:S.id,me:S.ans[pid]!==undefined,d:done,tot:vs.length},A.view(pid)),full:1}}
 function o3Answer(pid,v){
-  if(OL.role!=='host'||!X||!o3SimOn())return;
-  const A=o3Ad();if(!A)return;const vs=A.voters(),pos=vs.indexOf(pid);if(pos<0||pos<A.idx())return;
+  if(OL.role!=='host')return;
+  const A=o3Ad();if(!A)return;const vs=A.voters(),pos=vs.indexOf(pid);if(pos<0)return;
+  const S=o3SimSt(A);if(A.keep?S.ans[pid]!==undefined:pos<A.idx())return;
   if(A.kind==='pick'){if(typeof v!=='string'||v.length>60)return}
   else if(A.kind==='num'){v=String(v==null?'':v).slice(0,24);if(!v.trim()||isNaN(parseNum(v)))return}
+  else if(A.kind==='multi'){if(!Array.isArray(v)||v.length!==X.qs.length||!v.every(x=>typeof x==='string'&&x.length<60))return}
+  else if(A.kind==='assign'){if(!v||typeof v!=='object')return;const o={};Object.keys(v).slice(0,40).forEach(k=>{if(Number.isInteger(v[k]))o[String(k).slice(0,60)]=v[k]});v=o}
   else{v=(Array.isArray(v)?v:[]).map(s=>String(s||'').trim().slice(0,140)).filter(Boolean).slice(0,3);if(!v.length)return}
-  o3SimSt(A).ans[pid]=v;renderNx()}
+  S.ans[pid]=v;o3Rr(A)}
 
 /* ================================================================ RÉACTIONS EMOJI */
 function o3RxShow(e,n){
@@ -215,6 +215,8 @@ setInterval(()=>{
 {const _a=olxAct;olxAct=function(pid,m){const a=m.a,d=m.d||{};
   if(a==='rdy'){const R=O3.R;if(R&&R.ids.includes(pid)){R.ready[pid]=true;o3GateCheck()}return}
   if(a==='sa'){o3Answer(pid,d.v);return}
+  if(a==='dl'){o3DealAct(pid,d.x,d.v);return}
+  if(a==='bz'){try{if(X&&X.g==='blind'&&X.phase==='bplay'&&X.ids.includes(pid)&&!X.lock.includes(pid))btBuzz(pid)}catch(e){}return}
   if(a==='rx'){o3RxHost(pid,d.e);return}
   return _a.apply(this,arguments)}}
 {const _b=olxBuild;olxBuild=function(pid){
@@ -222,14 +224,20 @@ setInterval(()=>{
   if(R&&R.ids.includes(pid)&&olxOnline(pid)){
     const need=o3GateNeed(R),ok=need.filter(id=>R.ready[id]).length;
     return {view:{k:'gate',gid:R.id,me:!!R.ready[pid],d:ok,tot:need.length,names:need.map(id=>[(playerById(id)||{}).name||'?',!!R.ready[id]])},full:1}}
-  const s=o3SimBuild(pid);if(s)return s;
-  return _b.apply(this,arguments)}}
+  const D=O3.D;
+  if(D&&D.ids.includes(pid)&&olxOnline(pid)){const card=o3DealCard(pid);if(card)return {card,full:1}}
+  let o=o3SimBuild(pid)||o3BuzzBuild(pid)||_b.apply(this,arguments);
+  if(o&&o.card)o.card=o3UnkAdd(olxGame(),pid,o.card);
+  if(o3MenOn()&&(M.ids.includes(pid)||pid===menCfg.arb)){const mc=o3MenCardPh(pid);if(mc){o=o||{};o.card=mc}}
+  return o||null}}
 {const _t=olTick;olTick=function(){const r=_t.apply(this,arguments);try{o3Tick()}catch(e){console.error(e)}return r}}
 function o3Tick(){
   if(OL.role!=='host')return;
   let c=null;try{c=tvCtx()}catch(e){}
   const gk=!c||c.idle?'':c.g;if(gk!==O3.gk){O3.gk=gk;OLX.local={}}
   if(O3.R)o3GateCheck();
+  if(O3.D)o3DealCheck();
+  o3SnapSend();
   /* c'est à l'hôte : bruitage + évidence */
   let key='';
   if(c&&!c.idle&&OL.me){
@@ -255,6 +263,7 @@ function o3Thumb(p){
 /* profil reçu à l'arrivée d'un joueur */
 {const _h=olHostMsg;olHostMsg=function(m){
   const r=_h.apply(this,arguments);
+  try{if(m&&m.t==='hello'&&O3.took&&m.mid===O3.prevHid&&Date.now()-O3.backAt>60000){O3.backAt=Date.now();toast('👑 L\'hôte d\'origine est revenu : je lui rends la main');setTimeout(()=>o3Handover(m.mid,true),3500)}}catch(e){}
   try{if(m&&m.t==='hello'&&m.prof&&OL.mem[m.mid]){const p=playerById(OL.mem[m.mid].pid),f=m.prof;
     if(p&&f&&typeof f==='object'){
       if(EMOJIS.includes(f.e))p.emoji=f.e;
@@ -272,7 +281,7 @@ function o3Thumb(p){
     return}
   return _o.apply(this,arguments)}}
 async function o3Demote(){
-  if(OL.role!=='host'||O3.dm)return;O3.dm=true;
+  if(OL.role!=='host'||O3.dm)return;O3.dm=true;O3.took=false;
   const code=OL.code,pid=OL.me;
   clearInterval(OL.tick);OL.tick=null;const mq=OL.mq;OL.mq=null;OL.up=false;try{mq&&mq.close()}catch(e){}
   OL.role=null;OL.holder=null;OL.mem={};OL.busy=false;O3.R=null;
@@ -280,8 +289,9 @@ async function o3Demote(){
   toast('👑 Un autre téléphone est l\'hôte : tu rejoins comme joueur');
   const p=playerById(pid);OL.want=pid||'';if(p)OL.name=p.name;
   setTimeout(()=>{O3.dm=false;olJoin(code)},700)}
-async function o3BecomeHost(){
+async function o3BecomeHost(voluntary){
   if(OL.role!=='member'||O3.bt||!OL.code)return;O3.bt=true;
+  O3.took=!voluntary;O3.prevHid=(OL.st&&OL.st.hid)||'';
   const code=OL.code,code5=code.slice(0,5),bi=+code[5]-1,st=OL.st||{},mine=st.mem&&st.mem[OL.mid]?st.mem[OL.mid][0]:'';
   try{
     clearInterval(OL.pingI);const old=OL.mq;OL.mq=null;OL.up=false;try{old&&old.close()}catch(e){}
@@ -297,15 +307,19 @@ async function o3BecomeHost(){
     OL.busy=false;OL.code=code;OL.mem={};OL.holder=null;OL.pv=(st.v||0)+500;OL.lastPub='';OL.lastHold='';OL.lastPassKey='';OL.pubAt=0;
     if(mine){OL.me=mine;store.set('sv_olme',mine)}
     clearInterval(OL.tick);OL.tick=setInterval(olTick,450);olTick();olBadge();sfx.win();
-    toast('👑 Tu es le nouvel hôte ! Choisis un jeu : les scores sont gardés');
-    stack=['home'];show('home')}
+    let back=false;const raw=O3.snap;O3.snap=null;
+    if(raw){try{back=o3Restore(JSON.parse(raw))}catch(e){console.error(e)}}
+    toast(back?'👑 Tu es le nouvel hôte : la partie continue !':'👑 Tu es le nouvel hôte ! Choisis un jeu : les scores sont gardés');
+    if(!back){stack=['home'];show('home')}}
   catch(e){console.error(e);O3.bt=false}
   O3.bt=false}
-function o3Handover(mid){
+function o3Handover(mid,auto){
   const me=OL.mem[mid];if(OL.role!=='host'||!me||!me.on)return;const p=playerById(me.pid);
-  confirmBox(`Passer l'hôte à ${p?p.name:'ce joueur'} ? La partie en cours sera annulée, les scores et les joueurs sont gardés.`,'Passer l\'hôte',()=>{
+  const go=()=>{
     OL.lastPub='';try{olTick()}catch(e){}
-    olSend(olT('p/'+mid),{t:'ho',n:++OL.holdN},false,me.z);toast('👑 Passation en cours…');closeModal&&closeModal()})}
+    let s=null;try{const sn=o3Snap();s=sn?JSON.stringify(sn):null}catch(e){}
+    O3.took=false;olSend(olT('p/'+mid),{t:'ho',snap:s},false,me.z);toast('👑 Passation en cours…')};
+  if(auto)go();else confirmBox(`Passer l'hôte à ${p?p.name:'ce joueur'} ? La partie en cours continue sur son téléphone (sauf pendant la distribution des secrets). Les joueurs et les scores sont gardés.`,'Passer l\'hôte',go)}
 /* le membre surveille l'hôte : sans nouvelles, le 1er de la liste de secours prend la main */
 setInterval(()=>{
   const now=Date.now();
@@ -324,7 +338,8 @@ setInterval(()=>{
     if(O3.profPend&&m.mem&&m.mem[OL.mid]&&m.mem[OL.mid][0])O3.profPend=false}
   return _m.apply(this,arguments)}}
 {const _p=olMemPriv;olMemPriv=function(m){
-  if(m&&m.t==='ho'){o3BecomeHost();return}
+  if(m&&m.t==='snap'){O3.snap=m.s||null;return}
+  if(m&&m.t==='ho'){if(m.snap)O3.snap=m.snap;o3BecomeHost(true);return}
   if(m&&m.t==='hold'&&!OL.hold)O3.hn++;
   return _p.apply(this,arguments)}}
 {const _j=olJoin;olJoin=async function(code){
@@ -380,6 +395,7 @@ function o3ProfInject(){
 {const _v=olxViewRender;olxViewRender=function(el,v){
   if(v&&v.k==='gate')return o3GateView(el,v);
   if(v&&v.k==='sim')return o3SimView(el,v);
+  if(v&&v.k==='buzz')return o3BuzzView(el,v);
   return _v.apply(this,arguments)}}
 function o3GateView(el,v){
   if(el._k!=='gate'||el._gid!==v.gid){el._k='gate';el._gid=v.gid;el._h='';el._vid='';OLXM.d=null;
@@ -391,29 +407,48 @@ function o3GateDraw2(el){const v=el._v,b=el.querySelector('#o3Rdy');if(!v||!b)re
   el.querySelector('.olxr').textContent=`${v.d}/${v.tot} prêts`;
   el.querySelector('.o3gl').innerHTML=v.names.map(n=>`<div class="olxrow"><div class="nm">${olxEsc(n[0])}</div><span class="st ${n[1]?'ok':''}">${n[1]?'✅':'⏳'}</span></div>`).join('')}
 function o3SimView(el,v){
-  if(el._k!=='sim'||el._sid!==v.sid){el._k='sim';el._sid=v.sid;el._h='';el._vid='';el._sent=0;el._pick=null;el._bk='';OLXM.d=null;
+  if(el._k!=='sim'||el._sid!==v.sid){el._k='sim';el._sid=v.sid;el._h='';el._vid='';el._sent=0;el._pick=null;el._pm=null;el._asg=null;el._bk='';OLXM.d=null;
     el.innerHTML=`<div class="olxv"><h3></h3><div class="hint center o3h" style="margin:0"></div><div class="o3body"></div><button class="btn" id="o3Sa"></button><div class="olxr"></div></div>`;
-    el.onclick=e=>{const b=e.target.closest('.vp[data-id]');
-      if(b&&!el._v.me&&!(Date.now()-el._sent<3000)){el._pick=b.dataset.id;sfx.tap();o3SimDraw(el);return}
+    el.onclick=e=>{const lock=el._v.me||Date.now()-el._sent<3000;
+      const b=e.target.closest('.vp[data-id]');
+      if(b&&!lock){el._pick=b.dataset.id;sfx.tap();o3SimDraw(el);return}
+      const m=e.target.closest('.chip[data-q]');
+      if(m&&!lock){(el._pm=el._pm||[])[+m.dataset.q]=m.dataset.id;sfx.tap();o3SimDraw(el);return}
+      const r=e.target.closest('.chip[data-r]');
+      if(r&&!lock){(el._asg=el._asg||{})[r.dataset.r]=+r.dataset.o;sfx.tap();o3SimDraw(el);return}
       if(e.target.closest('#o3Sa'))o3SimSend(el)}}
   el._v=v;o3SimDraw(el)}
+function o3SimReady(el,v){
+  if(v.kind==='pick')return !!el._pick;
+  if(v.kind==='multi')return !!el._pm&&v.qs.every((_,k)=>el._pm[k]);
+  if(v.kind==='assign')return !!el._asg&&v.rows.every(r=>el._asg[r[0]]!=null);
+  return true}
 function o3SimDraw(el){
   const v=el._v;if(!v||el._k!=='sim'||!el.querySelector('#o3Sa'))return;const q=s=>el.querySelector(s),sent=v.me||Date.now()-el._sent<3000;
   q('h3').textContent=v.t;q('.o3h').textContent=v.hint||'';
   const body=q('.o3body');
   if(v.kind==='pick'){const h=v.cand.map(c=>`<button class="vp ${el._pick===c[0]?'on':''}" data-id="${olxEsc(c[0])}">${c[1]}</button>`).join('');if(el._bk!==h){el._bk=h;body.innerHTML=`<div class="vgrid">${h}</div>`}}
+  else if(v.kind==='multi'){const h=v.qs.map((t,k)=>`<div class="hint" style="margin:10px 0 4px;font-weight:800;text-align:left">${k+1}. ${olxEsc(t)}</div><div class="chips">${v.cand.map(c=>`<button class="chip ${el._pm&&el._pm[k]===c[0]?'on':''}" data-q="${k}" data-id="${olxEsc(c[0])}">${olxEsc(c[1])}</button>`).join('')}</div>`).join('');if(el._bk!==h){el._bk=h;body.innerHTML=h}}
+  else if(v.kind==='assign'){const h=v.rows.map(r=>`<div class="guessRow"><div class="who2">${r[1]} a…</div><div class="chips">${v.opts.map(o=>`<button class="chip ${el._asg&&el._asg[r[0]]===o[0]?'on':''}" data-r="${olxEsc(r[0])}" data-o="${o[0]}">${olxEsc(o[1])}</button>`).join('')}</div></div>`).join('');if(el._bk!==h){el._bk=h;body.innerHTML=h}}
   else if(v.kind==='num'){if(!body.firstChild)body.innerHTML=`<input class="f estIn" id="o3Num" inputmode="decimal" autocomplete="off" placeholder="Ta réponse${v.unit?' ('+olxEsc(v.unit)+')':''}">`}
   else if(!body.firstChild)body.innerHTML=Array.from({length:v.n||1},(_,k)=>`<input class="f o3tx" maxlength="140" autocomplete="off" placeholder="${k?'Une autre (facultatif)':'Ex : Le petit-déjeuner ne sert à rien.'}">`).join('');
-  const b=q('#o3Sa');b.disabled=!!sent||(v.kind==='pick'&&!el._pick);
+  const b=q('#o3Sa');b.disabled=!!sent||!o3SimReady(el,v);
   b.textContent=sent?'✅ Envoyé · on attend les autres':v.kind==='pick'?'✅ Valider mon choix':'🔒 Valider';
   q('.olxr').textContent=`${v.d}/${v.tot} ont répondu`}
 function o3SimSend(el){
   const v=el._v;if(!v||v.me||Date.now()-el._sent<3000)return;let val;
   if(v.kind==='pick'){val=el._pick;if(!val)return}
+  else if(v.kind==='multi'){if(!o3SimReady(el,v))return;val=v.qs.map((_,k)=>el._pm[k])}
+  else if(v.kind==='assign'){if(!o3SimReady(el,v))return;val=Object.assign({},el._asg)}
   else if(v.kind==='num'){val=(el.querySelector('#o3Num')||{}).value;if(!String(val||'').trim()){toast('Écris un nombre');return}}
   else{val=[...el.querySelectorAll('.o3tx')].map(i=>i.value.trim()).filter(Boolean);if(!val.length){toast('Écris au moins une take');return}}
   el._sent=Date.now();sfx.ok();vibe(30);olxSend({t:'act',a:'sa',d:{v:val}});o3SimDraw(el);
   const sid=v.sid;setTimeout(()=>{if(el._sid===sid)o3SimDraw(el)},3100)}
+function o3BuzzView(el,v){
+  if(el._k!=='buzz'){el._k='buzz';el._h='';el._vid='';OLXM.d=null;
+    el.innerHTML=`<div class="olxv"><h3>🔔 Buzzer !</h3><div class="hint center" style="margin:0">Appuie dès que tu sais !</div><button class="btn cy olxbig" id="o3Bz" style="font-size:34px;padding:50px 10px;margin-top:14px">🔔 BUZZ</button></div>`;
+    el.onclick=e=>{if(e.target.closest('#o3Bz')&&!el._v.lock){vibe(60);olxSend({t:'act',a:'bz'})}}}
+  el._v=v;const b=el.querySelector('#o3Bz');if(b){b.disabled=!!v.lock;b.textContent=v.lock?'🔒 Bloqué pour cette musique':'🔔 BUZZ'}}
 {const _r=olrRender;olrRender=function(){const r=_r.apply(this,arguments);
   try{const b=$('#olrBox');if(b&&b.dataset.mode==='who')o3ProfInject();o3TurnApply()}catch(e){console.error(e)}
   return r};renders.olr=olrRender}
@@ -424,17 +459,157 @@ function olxAvT(id,e,c,size){const t=OL.st&&OL.st.th&&OL.st.th[id];
 /* ================================================================ BRANCHEMENT SUR LES RENDUS DE JEU */
 {const _g=renderGame;renderGame=function(){if(O3.ap)return;if(o3GateIntercept('imp'))return;const r=_g.apply(this,arguments);try{o3HostCard()}catch(e){}return r}}
 {const _s=renderSpy;renderSpy=function(){if(O3.ap)return;if(o3GateIntercept('spy'))return;const r=_s.apply(this,arguments);try{o3HostCard()}catch(e){}return r}}
+{const _m=renderMen;renderMen=function(){
+  if(O3.ap)return;
+  if(OL.role==='host'&&M){
+    if(o3DealIntercept('men'))return;
+    if(o3GateIntercept('men'))return;
+    if(M.phase==='pass'){let n=0;while(M.phase==='pass'&&olxSk(M.ids,M.ids[M.i])&&n++<60){if(M.i<M.n-1)M.i++;else M.phase='board'}}
+    if(o3Process())return}
+  const r=_m.apply(this,arguments);try{o3HostCard()}catch(e){}return r}}
 {const _n=renderNx;renderNx=function(){
   if(O3.ap)return;
-  if(OL.role==='host'&&X){if(o3GateIntercept(X.g))return;if(o3Process())return}
+  if(OL.role==='host'&&X){if(o3DealIntercept(X.g))return;if(o3GateIntercept(X.g))return;if(o3Process())return}
   const r=_n.apply(this,arguments);try{o3HostCard()}catch(e){}return r}}
 
+/* ================================================================ SUITE : Mon perso, série Qui de nous, distribution avec « autre / écrire le mien », buzzer, reprise de partie */
+Object.assign(O3,{D:null,snT:0,snS:'',snK:'',took:false,prevHid:'',backAt:0,snap:null});
+const o3CandS=id=>{const p=playerById(id)||{};return olxAv(p,30)+olxEsc(p.name||'?')};
+O3SIM.qui.push({ph:['bpass','bvote'],pre:['bq'],title:'Vote (série)',kind:'multi',keep:true,tok:()=>X.bv,voters:()=>X.ids,idx:()=>X.i,
+  view:()=>({kind:'multi',t:'Série de '+X.qs.length+' questions',hint:'Réponds à chacune, puis valide',qs:X.qs.map(q=>qTxt(q)),cand:X.ids.map(id=>[id,(playerById(id)||{}).name||'?'])}),
+  apply:(v,pid)=>{const id=v[X.qk];if(!X.ids.includes(id))return false;quiBVote(id);return true}});
+O3SIM.men=[{ph:['gpass','guess'],title:'Devinettes',kind:'assign',st:()=>M,box:'#menBox',tok:()=>M.guesses,voters:()=>M.ids,idx:()=>M.gi,
+  jump:()=>{M.phase='guess';M.cur={}},
+  view:pid=>({kind:'assign',t:'Qui a quel perso ?',hint:'Ton perso : '+M.chars[M.own[pid]].name+'. Qui a les autres ?',rows:M.ids.filter(id=>id!==pid).map(id=>[id,o3CandS(id)]),opts:M.chars.map((c,k)=>[k,c.name]).filter(o=>o[0]!==M.own[pid])}),
+  apply:(v,pid)=>{const o=M.ids.filter(id=>id!==pid);if(!v||!o.every(id=>Number.isInteger(v[id])&&v[id]>=0&&v[id]<M.chars.length&&v[id]!==M.own[pid]))return false;M.cur=Object.assign({},v);M.phase='guess';menSaveGuess();return true}}];
+
+/* ---------- Mon perso est celui qui… : carte de chaque joueur, l'arbitre voit tout ---------- */
+const O3_MENPH=['pass','reveal','board','endtours','gpass','guess'];
+function o3MenOn(){try{const c=tvCtx();return !c.idle&&c.g==='men'&&!!M}catch(e){return false}}
+function o3MenMapHtml(){return `<div class="k">🧑‍⚖️ Arbitre : qui a quel perso</div>`+M.ids.map(id=>{const p=playerById(id),c=M.chars[M.own[id]];return `<div style="font-weight:800;margin:3px 0">${olxEsc(p?p.name:'?')} → <span style="color:${c.color}">${olxEsc(c.name)}</span></div>`}).join('')}
+function o3MenCard(pid){
+  if(!M||!M.own)return null;
+  if(pid&&pid===menCfg.arb)return {h:o3MenMapHtml(),imp:false,lbl:'qui a quel perso'};
+  if(!M.ids.includes(pid))return null;const c=M.chars[M.own[pid]];
+  return {h:`<div class="k">Ton perso secret</div><div class="w" style="color:${c.color}">${olxEsc(c.name)}</div><div class="t">Fais-le marquer sans te faire griller 🤫</div>`,imp:false,lbl:'ton perso'}}
+const o3MenCardPh=pid=>M&&O3_MENPH.includes(M.phase)?o3MenCard(pid):null;
+{const _hs=olHoldState;olHoldState=function(){const r=_hs.apply(this,arguments);
+  try{if(o3MenOn()&&OL.holder&&menCfg.arb&&(OL.mem[OL.holder]||{}).pid===menCfg.arb&&r&&r.html)r.html=`<div class="reveal olxcard show" style="margin-bottom:10px"><div class="sc" style="display:block">${o3MenMapHtml()}</div></div>`+r.html}catch(e){}
+  return r}}
+
+/* ---------- distribution : voir son secret, en changer, écrire le sien, puis « OK » ---------- */
+function o3DealKind(g){try{return g==='men'?!!(M&&M.pool):(g==='reg'||g==='per')?!!(X&&X.reroll&&X.secret):false}catch(e){return false}}
+function o3DealIntercept(g){
+  if(OL.role!=='host'||!o3DealKind(g))return false;
+  const st=g==='men'?M:X;if(!st)return false;
+  if(st.phase!=='pass'){if(st._dok)delete st._dok;if(O3.D&&O3.D.st===st)O3.D=null;return false}
+  if(O3.D&&O3.D.st===st){o3DealDraw();return true}
+  if(st._dok||(st.i||0)!==0)return false;
+  const ids=(st.ids||[]).slice();if(!ids.some(olxOnline))return false;
+  if(g!=='men')olxCacheSec();
+  st._dok='w';O3.D={st,g,ids,ready:{}};o3DealDraw();return true}
+const o3DealNeed=D=>D.ids.filter(id=>olxOnline(id)||(id===OL.me&&olxSolo(D.ids)));
+function o3DealCard(pid){
+  const D=O3.D;if(!D)return null;let card=null;
+  try{card=D.g==='men'?o3MenCard(pid):olxCard({g:X.g,ph:X.phase},pid)}catch(e){}
+  if(!card)return null;
+  return Object.assign({},card,{ra:{rr:1,wo:D.g==='men'?0:1,ok:1},ok:!!D.ready[pid]})}
+function o3DealDraw(){
+  const D=O3.D;if(!D)return;const b=$(D.g==='men'?'#menBox':'#nxBox');if(!b)return;
+  const rows=D.ids.map(id=>{const p=playerById(id);if(!p)return '';const on=olxOnline(id)||(id===OL.me&&olxSolo(D.ids)),ok=D.ready[id];
+    return `<div class="olxrow">${av(p,38)}<div class="nm">${esc(p.name)}</div>${ok?'<span class="st ok">✅ OK</span>':on?'<span class="st">👀 …</span>':'<span class="st">📱 sur ce téléphone, après</span>'}</div>`}).join('');
+  b.innerHTML=`<div class="top"><button class="iconb" onclick="back()">✕</button><h2>Distribution</h2></div><div class="hint center" style="margin-top:0">Chacun regarde son secret sur son téléphone, peut en changer, puis appuie sur « OK ».</div><div id="olxHostCard"></div><div class="sec">${rows}</div>
+  <button class="btn ghost small" onclick="confirmBox('Continuer sans attendre ceux qui n\\'ont pas appuyé sur OK ?','Continuer',o3DealGo)">▶ Continuer sans attendre</button>`;
+  if(D.ids.includes(OL.me)&&olxSolo(D.ids)){const c=o3DealCard(OL.me);if(c)olxCardRender($('#olxHostCard'),c,true)}}
+function o3DealGo(){const D=O3.D;if(!D)return;O3.D=null;D.st._dok='ok';sfx.ok();try{if(D.g==='men')renderMen();else renderNx()}catch(e){console.error(e)}}
+function o3DealCheck(){const D=O3.D;if(!D)return;if(o3DealNeed(D).every(id=>D.ready[id]))o3DealGo();else o3DealDraw()}
+function o3Unk(pid){
+  let c=null;try{c=olxGame()}catch(e){}if(!c)return;
+  const f={imp:'impUnknown',spy:'spyUnknown',fau:'fauUnknown'}[c.g];
+  if(f&&typeof window[f]==='function'){const p=playerById(pid);toast((p?p.name:'Un joueur')+' ne connaît pas ce mot');window[f]()}}
+function o3DealAct(pid,x,v){
+  if(x==='unk'){o3Unk(pid);return}
+  const D=O3.D;if(!D||!D.ids.includes(pid))return;
+  if(x==='ok'){D.ready[pid]=true;sfx.tap();o3DealCheck();return}
+  if(x==='rr'){O3.ap++;try{if(D.g==='men'){const sv=M.i;M.i=M.ids.indexOf(pid);menReroll();M.i=sv}else X.reroll(pid)}finally{O3.ap--}}
+  else if(x==='wo'){v=String(v||'').trim().slice(0,60);if(!v||D.g==='men')return;X.sec[pid]=v;if(X.uOf)delete X.uOf[pid]}
+  else return;
+  if(D.g!=='men'){try{OLX.sec[pid]=olxSpoil(X.secret(pid))}catch(e){}}
+  D.ready[pid]=false;const mid=olMidOf(pid);if(mid)OLX.last[mid]='';
+  o3DealDraw()}
+/* boutons sous la carte (joueur à distance ou hôte) */
+{const _c=olxCardRender;olxCardRender=function(el,card,quiet){_c.apply(this,arguments);if(card&&card.ra)o3CardActs(el,card,quiet)}}
+function o3CardActs(el,card,quiet){
+  let d=el.querySelector('.o3ra');const sig=JSON.stringify(card.ra)+(card.ok?'1':'0');
+  if(d&&d._s===sig)return;if(d)d.remove();
+  const r=card.ra;d=document.createElement('div');d.className='o3ra';d._s=sig;
+  d.innerHTML=(card.ok?'<div class="hint center">✅ OK · on attend les autres (tu peux encore changer)</div>':'')
+    +`<div class="row" style="margin-top:8px">${r.rr?'<button class="btn ghost small" data-x="rr">🔄 Autre</button>':''}${r.wo?'<button class="btn ghost small" data-x="wo">✍️ Écrire le mien</button>':''}${r.unk?'<button class="btn ghost small" data-x="unk">❓ Je connais pas</button>':''}</div>`
+    +(r.wo?'<div class="o3wo" style="display:none"><input class="f" maxlength="60" autocomplete="off" placeholder="Écris-le ici"><button class="btn small" data-x="wov">Valider</button></div>':'')
+    +(r.ok&&!card.ok?'<button class="btn cy" data-x="ok">✅ OK, je garde</button>':'');
+  el.appendChild(d);
+  d.onclick=e=>{const b=e.target.closest('button[data-x]');if(!b)return;let x=b.dataset.x,v='';
+    if(x==='wo'){d.querySelector('.o3wo').style.display='block';return}
+    if(x==='wov'){v=d.querySelector('.o3wo input').value.trim();if(!v){toast('Écris quelque chose');return}x='wo'}
+    sfx.tap();if(quiet)o3DealAct(OL.me,x,v);else olxSend({t:'act',a:'dl',d:{x,v}})}}
+function o3UnkAdd(c,pid,card){
+  if(!card||!c||!['pass','reveal','play','ask','draw'].includes(c.ph))return card;
+  let has=false;
+  try{if(c.g==='imp')has=!G.custom&&!(pid===G.white||(G.imps.includes(pid)&&G.mode==='none'));else if(c.g==='spy')has=!(S.spies.includes(pid)&&!S.spyGroup);else if(c.g==='fau')has=pid!==X.fake}catch(e){}
+  return has?Object.assign({},card,{ra:{unk:1}}):card}
+
+/* carte de l'hôte (plus de « passe le téléphone » quand tous les autres sont connectés) */
+function o3HostCard(){
+  if(OL.role!=='host'||!OL.me)return;
+  let c=null;try{c=tvCtx()}catch(e){}if(!c||c.idle||!c.box)return;
+  let card=null;const box=c.box;
+  if(c.g==='men'){if(M&&O3_MENPH.includes(M.phase)&&(menCfg.arb===OL.me||olxSolo(M.ids)))card=o3MenCard(OL.me)}
+  else{const g=olxGame();if(!g||!olxSolo(g.ids))return;if(!O3.R)try{card=o3UnkAdd(g,OL.me,olxCard(g,OL.me))}catch(e){}}
+  if(O3.D&&O3.D.st===(c.g==='men'?M:X))return;
+  let el=box.querySelector('#olxHostCard');
+  if(!card){if(el)el.remove();return}
+  if(!el){el=document.createElement('div');el.id='olxHostCard';box.insertBefore(el,box.children[1]||null)}
+  olxCardRender(el,card,true)}
+
+/* ---------- Blind Test : un buzzer sur chaque téléphone ---------- */
+function o3BuzzBuild(pid){
+  try{if(OL.role!=='host'||!X||X.g!=='blind'||X.phase!=='bplay'||!X.ids.includes(pid)||!olxOnline(pid))return null;
+    const c=tvCtx();if(c.idle||c.g!=='blind')return null;return {view:{k:'buzz',lock:X.lock.includes(pid)},full:1}}catch(e){return null}}
+
+/* ---------- reprise de la partie par l'hôte de secours ---------- */
+function o3Snap(){
+  let c=null;try{c=tvCtx()}catch(e){}if(!c||c.idle)return null;
+  const nxg=!['imp','spy','men'].includes(c.g),st=c.g==='imp'?G:c.g==='spy'?S:c.g==='men'?M:X;if(!st)return null;
+  return {k:c.g,st,ng:nxg?X.g:'',deal:nxg&&!!X.secret&&(X.phase==='pass'||X.phase==='reveal'),
+    cfg:{imp:impCfg,spy:spyCfg,men:menCfg,nx:nxg?nxCfg[X.g]:null}}}
+function o3Restore(sn){
+  if(!sn||sn.deal||!sn.st)return false;
+  try{
+    if(sn.cfg){Object.assign(impCfg,sn.cfg.imp||{});Object.assign(spyCfg,sn.cfg.spy||{});Object.assign(menCfg,sn.cfg.men||{})}
+    let scr='nx';
+    if(sn.k==='imp'){G=sn.st;scr='game'}else if(sn.k==='spy'){S=sn.st;scr='spy'}else if(sn.k==='men'){M=sn.st;scr='men'}
+    else{X=sn.st;NG=sn.ng||X.g;nxCfg[NG]=Object.assign(nxCfg[NG]||{},(sn.cfg&&sn.cfg.nx)||{})}
+    OLX.V=null;O3.R=null;O3.D=null;O3.SM=null;OLX.local={};
+    stack=['home',scr];show(scr);return true}
+  catch(e){console.error(e);return false}}
+function o3SnapSend(){
+  const now=Date.now();if(now-O3.snT<2000)return;O3.snT=now;
+  let s='null';try{const sn=o3Snap();s=sn?JSON.stringify(sn):'null'}catch(e){return}
+  const bk=Object.entries(OL.mem).filter(([,m])=>m.on&&m.pid).slice(0,2),k=bk.map(x=>x[0]).join();
+  if(s===O3.snS&&k===O3.snK)return;O3.snS=s;O3.snK=k;
+  if(s.length>400000)s='null';
+  bk.forEach(([mid,me])=>olSend(olT('p/'+mid),{t:'snap',s:s==='null'?null:s},false,me.z))}
+
+
 /* ================================================================ NOTES DE MISE À JOUR */
-if(typeof PATCH!=='undefined'){let e=PATCH.find(p=>p[0]==='1.38');if(!e){e=['1.38','19 décembre 2026',[]];PATCH.unshift(e)}
+if(typeof PATCH!=='undefined'){let e=PATCH.find(p=>p[0]==='1.43');if(!e){e=['1.43','19 décembre 2026',[]];PATCH.unshift(e)}
   e[1]='19 décembre 2026';e[2].push("🌐 En ligne : tout le monde voit son rôle en même temps, l'hôte aussi (plus de « passe le téléphone » quand tous les autres sont connectés).",
     "📲 Le tour d'un joueur arrive sur SON téléphone : l'infiltré qui interroge, l'arbitre de Mon perso…, celui qui place sa carte ou pose une question.",
     "✋ Qui de nous ?, Estimation, Draft et Hot Take (vote et écriture) : tout le monde répond en même temps sur son téléphone. Classement aveugle, Devine la règle et Devine le perso : chacun reçoit son secret.",
     "✅ Bouton « Prêt » avant de lancer (désactivable dans les réglages), 😂 réactions emoji pendant la partie, ✨ profil avec photo à l'arrivée.",
     "👑 Hôte de secours automatique si le téléphone de l'hôte décroche, et passation d'hôte quand tu veux.",
-    "🔔 Ça clignote et ça sonne quand c'est à toi de jouer. Un joueur peut rester 5 minutes hors-ligne sans être sorti de la partie.");
+    "🔔 Ça clignote et ça sonne quand c'est à toi de jouer. Un joueur peut rester 5 minutes hors-ligne sans être sorti de la partie.",
+    "🔮 Mon perso est celui qui… : chacun reçoit son perso sur son téléphone, l'arbitre voit qui a quoi, les devinettes se font en même temps. Qui de nous ? en série aussi.",
+    "🔄 Sur son téléphone, on peut changer de règle ou de perso, écrire le sien, ou dire « Je connais pas ». 🔔 Blind Test : un buzzer sur chaque téléphone.",
+    "👑 Si l'hôte décroche, la partie continue chez l'hôte de secours (la distribution des secrets mise à part). Quand l'hôte revient, il récupère son rôle tout seul.");
   try{const vn=v=>String(v).split('.').map(Number);PATCH.sort((a,b)=>{const x=vn(a[0]),y=vn(b[0]);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(y[i]||0)-(x[i]||0);if(d)return d}return 0})}catch(err){}}
