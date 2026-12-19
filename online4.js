@@ -91,6 +91,9 @@ function o4Banner(){
       msg=`📲 ${vs.filter(id=>S.ans[id]!==undefined).length}/${vs.length} ont répondu sur leur téléphone (les autres : note ici)`}
     else if(X.g==='chr'&&X.mode!=='guess'&&['cpass','cgo','cstop'].includes(X.phase)){
       const pid=X.order&&X.order[X.k];if(!pid||!olxOnline(pid))return;msg=`📲 ${esc(playerById(pid).name)} joue sur son téléphone`}
+    else if(X.g==='qz'&&X.mode==='live'&&X.phase==='qlobby'&&X.pl){
+      const n=Object.keys(X.pl).filter(k=>/^ol/.test(k)).length;
+      msg=`🌐 Les joueurs du salon en ligne rejoignent tout seuls (${n} connecté${n>1?'s':''}). Le QR reste là pour ceux qui n'ont pas l'appli.`}
     if(!msg)return;
     const w=document.getElementById('frw'),box=$('#nxBox');
     if(w)w.insertAdjacentHTML('afterbegin',`<div id="o4Ban" style="position:absolute;top:54px;left:0;right:0;font-size:14px;font-weight:800;color:#fde68a;padding:0 24px">${msg}</div>`);
@@ -185,6 +188,105 @@ function o4ChrFlash(el){
 /* reprise après redessin : si le chrono local tourne déjà, relancer l'affichage éclair */
 setInterval(()=>{const el=document.getElementById('olxView');if(el&&el._k==='chr'&&el._v&&O4C.go&&!O4C.sent&&(el._v.ph==='stop')&&performance.now()-O4C.t0<1000)o4ChrFlash(el)},300);
 
+/* ================================================================ QUIZ « TOUS EN MÊME TEMPS » EN LIGNE
+   Les membres du salon rejoignent tout seuls (plus de QR ni de prénom à taper) et répondent depuis l'appli.
+   Le QR reste possible en plus (mêmes données : qzPub). Clé joueur = 'ol'+mid. */
+const o4Key=pid=>{const m=olMidOf(pid);return m?'ol'+m:null};
+function o4QzOn(){return OL.role==='host'&&!!X&&X.g==='qz'&&X.mode==='live'&&!!X.pl}
+function o4QzSync(){
+  if(!o4QzOn())return;let ch=0;
+  Object.entries(OL.mem).forEach(([mid,me])=>{
+    if(!me.on||!me.pid)return;const key='ol'+mid,p=playerById(me.pid);if(!p||X.pl[key]||X.kick.includes(key))return;
+    const dup=Object.values(X.pl).find(q=>q.id===p.id);if(dup)return;
+    X.pl[key]={id:p.id,name:p.name};if(!X.ids.includes(p.id))X.ids.push(p.id);X.tot[p.id]=X.tot[p.id]||0;
+    if(X.nt&&X.teamOf[p.id]==null)X.teamOf[p.id]=qzNextTeam();ch++});
+  if(OL.me&&!X._o4h&&X.phase==='qlobby'){X._o4h=1;const p=playerById(OL.me);
+    if(p&&!X.pl.host&&!Object.values(X.pl).some(q=>q.id===p.id)){X.pl.host={id:p.id,name:p.name};if(!X.ids.includes(p.id))X.ids.push(p.id);X.tot[p.id]=X.tot[p.id]||0;
+      if(X.nt&&X.teamOf[p.id]==null)X.teamOf[p.id]=qzNextTeam();ch++}}
+  if(ch){beep(990,.06,'triangle',.08);if(X.phase==='qlobby')renderNx();else qzLiveRefresh()}}
+{const _t=olTick;olTick=function(){const r=_t.apply(this,arguments);try{o4QzSync()}catch(e){console.error(e)}return r}}
+function o4QzBuild(pid){
+  if(!o4QzOn()||!olxOnline(pid))return null;const key=o4Key(pid);if(!key||!X.pl[key])return null;
+  const s=qzPub(),q=X.q,a=X.ans&&X.ans[key];
+  const v={k:'qz',key,ph:s.ph,n:s.n,N:s.N,left:s.left==null?null:s.left,q:s.q||null,good:s.good||'',board:s.board,teams:s.teams||null,t:s.pl[key]||1,
+    res:(s.res&&s.res[key])||null};
+  if(a&&q)v.ans=q.f==='qcm'?(q.o[+a.v]||'?'):q.f==='vf'?(a.v==='1'?'✅ Vrai':'❌ Faux'):a.v;
+  return {view:v,full:1}}
+{const _b=olxBuild;olxBuild=function(pid){let o=null;try{o=o4QzBuild(pid)}catch(e){console.error(e)}return o||_b.apply(this,arguments)}}
+{const _a=olxAct;olxAct=function(pid,m){
+  if(m.a==='qa'&&o4QzOn()){const key=o4Key(pid);if(key&&X.pl[key])qzLiveAns(key,String((m.d||{}).v==null?'':m.d.v).slice(0,60));return}
+  return _a.apply(this,arguments)}}
+{const _vr=olxViewRender;olxViewRender=function(el,v){if(v&&v.k==='qz')return o4QzView(el,v);return _vr.apply(this,arguments)}}
+{const _t=o3Turn;o3Turn=function(){const r=_t.apply(this,arguments);if(r)return r;
+  const v=OL.role==='member'&&OL.px&&OL.px.view;if(v&&v.k==='qz'&&v.ph==='q'&&!(v.ans||(O4Q.n===v.n&&O4Q.sent)))return ['qz'+v.n,'🧠 RÉPONDS VITE !'];return null}}
+const O4Q={n:-1,sent:null,rx:0,ln:null};
+(function(){const st=document.createElement('style');st.textContent=`
+#o4q .big{font-size:60px;text-align:center;margin-top:18px}#o4q .msg{font-size:22px;font-weight:900;text-align:center;margin:12px 0 6px;line-height:1.3}
+#o4q .sub{color:var(--mu,#9a9ab3);text-align:center;font-size:15px;line-height:1.45}
+#o4q .meta{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--mu,#9a9ab3);font-weight:800;font-size:14px}
+#o4q .tm{min-width:62px;text-align:center;font-size:26px;font-weight:900;color:var(--cy);background:#1b1b2a;border-radius:14px;padding:4px 10px}#o4q .tm.low{color:var(--pk)}
+#o4q .cat{display:inline-block;background:#ffffff14;border-radius:999px;padding:5px 12px;font-weight:800;font-size:13px;margin-top:10px}
+#o4q .q{font-size:22px;font-weight:900;line-height:1.28;margin:12px 0 6px;text-align:center}
+#o4q .prop{background:#11111b;border:2px dashed #ffffff33;border-radius:16px;padding:12px;text-align:center;font-weight:900;font-size:20px;margin:8px 0}
+#o4q .prop small{display:block;color:#9a9ab3;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px}
+#o4q .opts{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
+#o4q .op{border:none;border-radius:18px;padding:15px 14px;font-size:18px;font-weight:900;color:#fff;text-align:left;display:flex;align-items:center;gap:12px;font-family:inherit;min-height:60px}
+#o4q .op b{width:34px;height:34px;border-radius:10px;background:#0004;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+#o4q .c0{background:linear-gradient(135deg,#fe2c55,#b0179c)}#o4q .c1{background:linear-gradient(135deg,#2563eb,#7c3aed)}#o4q .c2{background:linear-gradient(135deg,#d97706,#ca8a04)}#o4q .c3{background:linear-gradient(135deg,#16a34a,#0f766e)}
+#o4q .vf{display:flex;gap:10px;margin-top:12px}#o4q .vf .op{flex:1;justify-content:center;font-size:22px;min-height:90px}
+#o4q .v1{background:linear-gradient(135deg,#16a34a,#065f46)}#o4q .v0{background:linear-gradient(135deg,#fe2c55,#9f1239)}
+#o4q .in{width:100%;background:#1b1b2a;border:2px solid transparent;border-radius:14px;padding:14px;color:#fff;font-size:19px;font-weight:800;outline:none;font-family:inherit;margin-top:14px}
+#o4q .bt{display:block;width:100%;padding:15px;border:none;border-radius:17px;font-size:19px;font-weight:900;color:#fff;background:linear-gradient(90deg,var(--pk),#ff6a88);margin-top:12px;font-family:inherit}
+#o4q .sent{background:#11111b;border-radius:20px;padding:20px 16px;text-align:center;margin-top:16px}#o4q .sent b{display:block;font-size:20px;margin-top:8px;word-break:break-word}
+#o4q .res{border-radius:22px;padding:20px 16px;text-align:center;margin-top:12px}
+#o4q .res.ok{background:linear-gradient(145deg,#14532d,#065f46)}#o4q .res.ko{background:linear-gradient(145deg,#4c0519,#3a0d1c)}
+#o4q .res .e{font-size:50px}#o4q .res .t{font-size:25px;font-weight:900;margin-top:4px}#o4q .res .p{font-size:18px;font-weight:800;margin-top:6px}
+#o4q .good{background:#11111b;border-radius:16px;padding:12px 14px;margin-top:12px;text-align:center}
+#o4q .good small{display:block;color:#9a9ab3;font-weight:800;font-size:12px;letter-spacing:1.5px;text-transform:uppercase}#o4q .good b{font-size:21px;color:var(--cy);word-break:break-word}
+#o4q .lr{display:flex;align-items:center;gap:10px;background:#11111b;border-radius:14px;padding:9px 12px;margin:6px 0;font-weight:800}#o4q .lr.me2{border:2px solid var(--cy)}
+#o4q .lr .r{width:30px;text-align:center;color:#9a9ab3;font-weight:900}#o4q .lr .n{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#o4q .lr .s{color:var(--cy);font-weight:900;font-size:18px}`;
+  document.head.appendChild(st)})();
+function o4QzBoard(v){
+  if(!v.board||!v.board.length)return '';const md=['🥇','🥈','🥉'];let h='<div style="margin-top:12px">';
+  if(v.teams){const ts=v.teams.slice().sort((a,b)=>b.s-a.s),mt=v.teams[v.t-1];
+    ts.forEach((t,j)=>{h+=`<div class="lr${mt&&mt.n===t.n?' me2':''}"><div class="r">${md[j]||j+1}</div><div class="n">${olxEsc(t.e+' '+t.n)}</div><div class="s">${t.s}</div></div>`});
+    h+='<div class="sub" style="margin:10px 0 2px">Classement individuel</div>'}
+  v.board.slice(0,30).forEach((b,i)=>{h+=`<div class="lr${b.p===v.key?' me2':''}"><div class="r">${md[i]||i+1}</div><div class="n">${olxEsc(b.n)}</div><div class="s">${b.s}</div></div>`});
+  return h+'</div>'}
+function o4QzView(el,v){
+  if(el._k!=='qz'){el._k='qz';el._h='';el._vid='';OLXM.d=null;
+    el.onclick=e=>{const b=e.target.closest('[data-qa]');if(b){o4QzAnswer(b.dataset.qa,b.dataset.l||b.dataset.qa);return}
+      if(e.target.closest('#o4Lib')){const i=el.querySelector('#o4La'),t=i&&i.value.trim();if(t)o4QzAnswer(t,t)}}}
+  const old=el._v;el._v=v;if(!old||old.n!==v.n||old.left!==v.left)O4Q.rx=Date.now();
+  if(v.ph==='q'&&(!old||old.n!==v.n)){vibe(60);try{beep(880,.05,'triangle',.06)}catch(e){}}
+  o4QzDraw(el)}
+function o4QzAnswer(v,label){
+  const el=document.getElementById('olxView'),s=el&&el._v;if(!s||s.ph!=='q'||s.ans||(O4Q.n===s.n&&O4Q.sent))return;
+  O4Q.n=s.n;O4Q.sent=label;vibe(30);olxSend({t:'act',a:'qa',d:{v}});o4QzDraw(el)}
+function o4QzDraw(el){
+  const v=el._v;if(!v||el._k!=='qz')return;const q=v.q||{},sent=v.ans||(O4Q.n===v.n?O4Q.sent:null);let h='';
+  if(v.ph==='lobby')h=`<div class="big">✅</div><div class="msg">Tu es dans la partie !</div><div class="sub">En attente du lancement par l'hôte…</div>${o4QzBoard(v)}`;
+  else if(v.ph==='q'){
+    const l=v.left==null?null:Math.max(0,Math.ceil(v.left-(Date.now()-O4Q.rx)/1000));
+    h=`<div class="meta"><span>Question ${v.n}${v.N?'/'+v.N:''}</span><span class="tm ${l!=null&&l<=3?'low':''}" id="o4tm">${l==null?'∞':l}</span></div><div style="text-align:center"><span class="cat">${olxEsc(q.cat||'')}</span></div><div class="q">${olxEsc(q.q||'')}</div>`;
+    if(sent)h+=`<div class="sent">🔒 Réponse envoyée<b>${olxEsc(sent)}</b><div class="sub" style="margin-top:8px">Attends la révélation…</div></div>`;
+    else if(q.f==='vf')h+=`<div class="prop"><small>Réponse proposée</small>${olxEsc(q.prop)}</div><div class="vf"><button class="op v1" data-qa="1" data-l="✅ Vrai">✅ Vrai</button><button class="op v0" data-qa="0" data-l="❌ Faux">❌ Faux</button></div>`;
+    else if(q.f==='lib')h+=`<input class="in" id="o4La" maxlength="60" autocomplete="off" placeholder="Ta réponse"><button class="bt" id="o4Lib">📨 Envoyer</button>`;
+    else h+=`<div class="opts">${(q.o||[]).map((o,i)=>`<button class="op c${i}" data-qa="${i}" data-l="${olxEsc(o)}"><b>${'ABCD'.charAt(i)}</b>${olxEsc(o)}</button>`).join('')}</div>`}
+  else if(v.ph==='a'){
+    const r=v.res;
+    if(r)h+=`<div class="res ${r.ok?'ok':'ko'}"><div class="e">${r.ok?'🎉':r.none?'⏰':'😬'}</div><div class="t">${r.ok?'Bonne réponse !':r.none?'Trop tard !':'Raté !'}</div><div class="p">${r.ok?'+'+r.pts+' pt'+(r.pts>1?'s':''):'0 pt'}</div></div>`;
+    h+=`<div class="good"><small>La bonne réponse</small><b>${olxEsc(v.good)}</b></div>`;
+    const rk=v.board.findIndex(b=>b.p===v.key)+1;if(rk)h+=`<div class="sub" style="margin-top:12px">Tu es <b style="color:#fff">${rk===1?'1er 🏆':rk+'e'}</b> sur ${v.board.length}</div>`;
+    h+=o4QzBoard(v)}
+  else if(v.ph==='end'){const rk=v.board.findIndex(b=>b.p===v.key)+1;
+    h=`<div class="big">${rk===1?'🏆':rk===2?'🥈':rk===3?'🥉':'🏁'}</div><div class="msg">${rk===1?'Tu as gagné !':'Fin du quiz'}</div>${rk?`<div class="sub">Tu termines ${rk===1?'1er':rk+'e'} sur ${v.board.length}</div>`:''}${o4QzBoard(v)}`}
+  else h='<div class="big">⏳</div><div class="msg">Ça arrive…</div>';
+  const key=v.ph+'|'+v.n+'|'+(sent||'')+'|'+(v.ph==='q'?'':h);
+  if(el._h!==key){el._h=key;el.innerHTML=`<div id="o4q">${h}</div>`}}
+setInterval(()=>{const el=document.getElementById('olxView');if(!el||el._k!=='qz'||!el._v||el._v.ph!=='q'||el._v.left==null)return;
+  const e=document.getElementById('o4tm');if(!e)return;const l=Math.max(0,Math.ceil(el._v.left-(Date.now()-O4Q.rx)/1000));e.textContent=l;e.className='tm'+(l<=3?' low':'')},250);
+
 /* ================================================================ NOTES DE MISE À JOUR */
 if(typeof PATCH!=='undefined'){let e=PATCH.find(p=>p[0]==='1.44');if(!e){e=['1.44','19 décembre 2026',[]];PATCH.unshift(e)}
   e[1]='19 décembre 2026';e[2].push("🌐 En ligne : tous les jeux se jouent maintenant sur son téléphone quand c'est à toi.",
@@ -192,4 +294,7 @@ if(typeof PATCH!=='undefined'){let e=PATCH.find(p=>p[0]==='1.44');if(!e){e=['1.4
     "⏱️ Chrono : le temps est mesuré sur ton téléphone, sans latence. Les estimations se tapent chacun sur le sien.",
     "🔤 Alphabet, 💰 Enchères, 🎯 Objets : l'écran du jeu arrive sur le téléphone du joueur dont c'est le tour (équipe adverse pour compter aux Enchères).",
     "🔮 Mon perso est celui qui… : l'arbitre voit qui a quel perso, uniquement sur son téléphone.");
+  try{const vn=v=>String(v).split('.').map(Number);PATCH.sort((a,b)=>{const x=vn(a[0]),y=vn(b[0]);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(y[i]||0)-(x[i]||0);if(d)return d}return 0})}catch(err){}}
+if(typeof PATCH!=='undefined'){let e=PATCH.find(p=>p[0]==='1.45');if(!e){e=['1.45','19 décembre 2026',[]];PATCH.unshift(e)}
+  e[1]='19 décembre 2026';e[2].push("🧠 Quiz « tous en même temps » : les joueurs du salon en ligne rejoignent tout seuls et répondent dans l'appli, sans QR ni prénom à taper (le QR marche toujours).");
   try{const vn=v=>String(v).split('.').map(Number);PATCH.sort((a,b)=>{const x=vn(a[0]),y=vn(b[0]);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(y[i]||0)-(x[i]||0);if(d)return d}return 0})}catch(err){}}
