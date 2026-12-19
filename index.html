@@ -514,6 +514,23 @@ const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* Tirage équitable des rôles (imposteur, espion, Mr. White, faussaire…) : plus on a été tiré récemment, moins on a de chances de l'être à nouveau.
+   roleHist[id] = nombre de tirages récents (pondéré, multiplié par 0,8 à chaque manche jouée). Reste aléatoire, mais plus de série de malchance. */
+let roleHist=(()=>{try{return JSON.parse(localStorage.getItem('sv_rolehist')||'{}')}catch(e){return {}}})();
+function fairPick(ids,k){
+  const left=ids.slice(),out=[];
+  while(out.length<k&&left.length){
+    const w=left.map(id=>Math.exp(-1.1*(roleHist[id]||0)));
+    let r=Math.random()*w.reduce((a,b)=>a+b,0),i=0;
+    for(;i<left.length-1;i++){r-=w[i];if(r<=0)break}
+    out.push(left.splice(i,1)[0]);
+  }
+  return out;
+}
+function fairNote(chosen,ids){
+  ids.forEach(id=>{roleHist[id]=(roleHist[id]||0)*0.8+(chosen.includes(id)?1:0);if(roleHist[id]<0.02)delete roleHist[id]});
+  try{localStorage.setItem('sv_rolehist',JSON.stringify(roleHist))}catch(e){}
+}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 let players=store.get('sv_players',[]);
@@ -669,8 +686,17 @@ renders.settings=()=>{
   <div class="tog" onclick="settings.sound=!settings.sound;store.set('sv_settings',settings);renders.settings();sfx.tap()">🔊 Sons<div class="sw ${settings.sound?'on':''}"></div></div>
   <div class="tog" onclick="settings.vibe=!settings.vibe;store.set('sv_settings',settings);renders.settings();vibe(40)">📳 Vibrations<div class="sw ${settings.vibe?'on':''}"></div></div>
   <div class="tog" onclick="settings.awake=!settings.awake;store.set('sv_settings',settings);applyAwake();renders.settings();sfx.tap()">🔆 Écran toujours allumé<div class="sw ${settings.awake?'on':''}"></div></div>
-  <div class="hint">Empêche le téléphone de se mettre en veille tant que Soirée Virale est ouverte.</div>`;
+  <div class="hint">Empêche le téléphone de se mettre en veille tant que Soirée Virale est ouverte.</div>
+  <h4>🍎 Version iPhone</h4>
+  <div class="hint">Un joueur a un iPhone ? Envoie-lui ce lien : il l’ouvre dans Safari, puis « Partager → Sur l’écran d’accueil ».</div>
+  <div class="hint"><a href="https://bembabrrr.github.io/soiree-virale/" target="_blank" rel="noopener" style="font-weight:700;word-break:break-all">https://bembabrrr.github.io/soiree-virale/</a></div>
+  <button class="btn ghost small" onclick="shareIos()">📤 Envoyer / copier le lien</button>`;
 };
+async function shareIos(){
+  const u='https://bembabrrr.github.io/soiree-virale/';
+  try{if(navigator.share){await navigator.share({title:'Soirée Virale',text:'Soirée Virale sur iPhone',url:u});return}}catch(e){return}
+  try{await navigator.clipboard.writeText(u);toast('Lien copié !')}catch(e){toast(u)}
+}
 
 /* ================== IMPOSTEUR : RÉGLAGES ================== */
 renders.impSetup=()=>{
@@ -780,12 +806,12 @@ function pickWords(){
   return {word:pick.w,impWord,theme:theme||nm(pick.t),real,impReal:impReal&&impReal!==real?impReal:null};
 }
 function startImp(custom){
-  const ids=players.filter(p=>impCfg.sel.includes(p.id)).map(p=>p.id);
+  const ids=shuffle(players.filter(p=>impCfg.sel.includes(p.id)).map(p=>p.id));   // ordre de passage du téléphone mélangé
   if(ids.length<3){toast('Il faut au moins 3 joueurs');return}
   const w=custom||pickWords();
   if(!w){toast('Choisis au moins un thème');stack=['home','impSetup'];show('impSetup');return}
-  const sh=shuffle(ids),imps=sh.slice(0,impCfg.nbImp);
-  const white=impCfg.white&&ids.length>=5?sh[impCfg.nbImp]:null;
+  const hasW=impCfg.white&&ids.length>=5,sh=fairPick(ids,impCfg.nbImp+(hasW?1:0)),imps=sh.slice(0,impCfg.nbImp);
+  const white=hasW?sh[impCfg.nbImp]:null;fairNote(sh,ids);
   // Mr. White ne commence jamais
   const starters=ids.map((id,k)=>k).filter(k=>ids[k]!==white);
   const startIdx=rnd(starters);
@@ -1192,7 +1218,7 @@ function saveSpyGroups(){
 }
 
 function startSpy(){
-  const ids=players.filter(p=>spyCfg.sel.includes(p.id)).map(p=>p.id),n=ids.length;
+  const ids=shuffle(players.filter(p=>spyCfg.sel.includes(p.id)).map(p=>p.id)),n=ids.length;   // ordre de passage mélangé
   if(n<3){toast('Il faut au moins 3 joueurs');return}
   const cm=spyCfg.cat||'show',pool=[];spyCatList().filter(c=>cm==='rand'?c.id!=='mine':spyCfg.cats.includes(c.id)).forEach(c=>c.groups.forEach(g=>pool.push({g,c})));
   if(!pool.length){toast('Choisis au moins une catégorie');stack=['home','spySetup'];show('spySetup');return}
@@ -1206,7 +1232,7 @@ function startSpy(){
     const c=cl(pick);spyGroup=c.length?rnd(c):rnd(pick.c.groups.filter(g=>g!==pick.g));
   }
   spyUsed.push(pick.g);if(spyUsed.length>300)spyUsed=spyUsed.slice(-300);store.set('sv_spyused',spyUsed);
-  const spies=shuffle(ids).slice(0,spyCfg.nbSpy);
+  const spies=fairPick(ids,spyCfg.nbSpy);fairNote(spies,ids);
   S={ids,n,spies,spyGroup,group:pick.g,cat:pick.c,hid:cm!=='show',phase:'pass',i:0,seen:false,asker:rnd(ids),prev:null,target:null,log:[],accused:[],guessers:[],gIdx:0,guessRes:{},qIdea:null};
   if(stack[stack.length-1]!=='spy'){stack.push('spy');show('spy')}
   renderSpy();
@@ -3039,7 +3065,7 @@ const parseNum=v=>parseFloat(String(v).replace(/\s| /g,'').replace(',','.'));
 /* ================== LE FAUSSAIRE ================== */
 function fauNew(){const c=nc('fau'),all=fauThemes(),th=c.cat==='rand'?all:all.filter(t=>c.fauTh.includes(t.id));X.th=wPick(th.length?th:all,isShTheme);X.word=rnd(X.th.words);X.hid=c.cat!=='show';X.phase='theme';X.strokes=[];X.cur=null;X.secret=null;X.reroll=null;X.rpDone=false}
 function fauDeal(){
-  X.fake=rnd(X.ids);const thL=X.hid?SECRET_CAT:esc(X.th.emoji+' '+X.th.name);
+  X.fake=fairPick(X.ids,1)[0];fairNote([X.fake],X.ids);const thL=X.hid?SECRET_CAT:esc(X.th.emoji+' '+X.th.name);
   X.secret=id=>id===X.fake?`<div class="k">Ton rôle</div><div class="w" style="color:var(--pk)">🎭 FAUSSAIRE</div><div class="t">${thL}</div><div class="hint center">Tu ne connais pas le mot${X.hid?' ni même le thème':''}. Dessine comme si tu savais… et essaie de le deviner !</div>`
     :`<div class="k">Le mot à dessiner</div><div class="w">${esc(X.word)}</div><div class="t">${thL}</div><div class="hint center">Un trait qui prouve que tu sais… sans aider l'imposteur !</div>`;
   X.afterDeal=()=>{X.secret=null;let o=X.ids.slice();for(let k=0;k<20&&o[0]===X.fake;k++)o=shuffle(o);X.seq=[];for(let t=0;t<nc('fau').fauTurns;t++)X.seq=X.seq.concat(o);X.k=0;X.cur=null;X.phase='draw'};
@@ -3603,7 +3629,7 @@ function notNotes(k){const [a,b]=NOT_GAP[nc('not').notGap]||NOT_GAP.mid;
 function notPick(){const c=nc('not'),L=notCats();let pool=L.filter(l=>c.notCat.includes(l.id)).flatMap(l=>l.q.map(q=>Object.assign({an:['sh','anime','animeq','ua'].includes(l.id)},q)));if(!pool.length)pool=L.flatMap(l=>l.q);
   let fresh=pool.filter(q=>!X.usedQ.includes(q.t));if(!fresh.length){X.usedQ=[];fresh=pool}const q=wPick(fresh,x=>!!x.an);X.usedQ.push(q.t);return q}
 function notStart(){X.ids=notIds(nc('not'));X.usedQ=[];X.round=0;notNew()}
-function notNew(){const c=nc('not'),n=X.ids.length;X.round++;X.k=notNbImp(n);const nt=notNotes(X.k);X.gn=nt.g;X.imps=shuffle(X.ids).slice(0,X.k);X.inote={};X.imps.forEach((id,j)=>X.inote[id]=nt.imp[j]);
+function notNew(){const c=nc('not'),n=X.ids.length;X.round++;X.k=notNbImp(n);const nt=notNotes(X.k);X.gn=nt.g;X.imps=fairPick(X.ids,X.k);fairNote(X.imps,X.ids);X.inote={};X.imps.forEach((id,j)=>X.inote[id]=nt.imp[j]);
   X.var=c.notMode==='mix'&&Math.random()<.5?'B':'A';X.mix=c.notMode==='mix';X.nq=c.notQ;X.phase='intro';X.secret=null;X.reroll=null;X.qs=[];X.qi=0;X.acc=[];X.guess={};X.gq=[]}
 function notDeal(){const mixHint=X.mix?'<br>⚠️ Mode mix : l\'imposteur a peut-être une autre note… ou aucune.':'';
   X.secret=id=>{const imp=X.imps.includes(id);
@@ -5084,7 +5110,7 @@ function vidClose(){const o=$('#vidov');if(o){const e=$('#vidEl');if(e)e.pause()
 
 /* ================== v1.20 ==================
    Notes de mise à jour, anti-répétition durable, catégories partout, « Je connais pas », paires « nom en commun »… */
-const APP_VER='1.33';
+const APP_VER='1.39';
 document.head.insertAdjacentHTML('beforeend',`<style>
 .frz{width:50%;background:transparent;z-index:1;justify-content:flex-end;padding-bottom:58px}
 .frz.l{background:linear-gradient(90deg,#fb923c2e,transparent 75%);align-items:flex-start;padding-left:24px}
@@ -6935,7 +6961,12 @@ show('home');
 <script src="couleur.js"></script>
 <script src="hot_data.js"></script>
 <script src="hot.js"></script>
+<script src="blind_data.js"></script>
+<script src="blind.js"></script>
 <script src="codenames_data.js"></script>
 <script src="codenames.js"></script>
+<script src="online2.js"></script>
+<script src="online3.js"></script>
+<script src="tournoi.js"></script>
 </body>
 </html>
