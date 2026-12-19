@@ -87,8 +87,12 @@ async function olOpen(u8){if(!u8||u8.length<29||!OL.key)return null;
 async function olSend(topic,obj,retain,z){if(!OL.mq||!OL.up)return;try{const p=await olSeal(obj,z);OL.mq&&OL.mq.pub(topic,p,retain)}catch(e){}}
 
 /* ---------- mini client MQTT 3.1.1 sur WebSocket (QoS 0) ---------- */
+const OL_LIVE=new Set();let olHiddenAt=0;
+function olResume(force){const away=force?1e9:olHiddenAt?Date.now()-olHiddenAt:0;olHiddenAt=0;if(away)OL_LIVE.forEach(x=>x.wake(away))}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)olHiddenAt=olHiddenAt||Date.now();else olResume()});
+addEventListener('pageshow',e=>{if(e.persisted)olResume(true)});addEventListener('online',()=>olResume(true));
 function olMq(url,cid,subs,onMsg,onUp,onDown){
-  const m={ws:null,closed:false,up:false,buf:new Uint8Array(0),pid:1,ping:null};
+  const m={ws:null,closed:false,up:false,buf:new Uint8Array(0),pid:1,ping:null,seen:Date.now(),fails:0,rt:null,wd:null};
   const cat=(...a)=>{let n=0;a.forEach(x=>n+=x.length);const o=new Uint8Array(n);let k=0;a.forEach(x=>{o.set(x,k);k+=x.length});return o};
   const str=s=>{const b=olTE.encode(s);return cat(new Uint8Array([b.length>>8,b.length&255]),b)};
   const vlen=n=>{const o=[];do{let d=n%128;n=Math.floor(n/128);if(n>0)d|=128;o.push(d)}while(n>0);return new Uint8Array(o)};
@@ -100,18 +104,21 @@ function olMq(url,cid,subs,onMsg,onUp,onDown){
     for(;;){const b=m.buf;if(b.length<2)return;let mul=1,n=0,i=1,d;
       do{if(i>=b.length)return;d=b[i++];n+=(d&127)*mul;mul*=128}while(d&128);
       if(b.length<i+n)return;const h=b[0],type=h>>4,body=b.slice(i,i+n);m.buf=b.slice(i+n);
-      if(type===2){if(body[1]!==0)continue;m.up=true;subs.forEach(sub);clearInterval(m.ping);m.ping=setInterval(()=>send(new Uint8Array([0xC0,0])),25000);onUp&&onUp()}
+      if(type===2){if(body[1]!==0)continue;m.up=true;m.fails=0;m.seen=Date.now();subs.forEach(sub);clearInterval(m.ping);m.ping=setInterval(()=>send(new Uint8Array([0xC0,0])),20000);onUp&&onUp()}
       else if(type===3){const qos=(h>>1)&3,tl=(body[0]<<8)|body[1],topic=olTD.decode(body.slice(2,2+tl));let k=2+tl;if(qos)k+=2;try{onMsg(topic,body.slice(k))}catch(e){}}
     }}
   function open(){
-    if(m.closed)return;let ws;
-    try{ws=new WebSocket(url,['mqtt'])}catch(e){setTimeout(open,3000);return}
+    if(m.closed)return;let ws;clearTimeout(m.rt);
+    try{ws=new WebSocket(url,['mqtt'])}catch(e){m.rt=setTimeout(open,3000);return}
     m.ws=ws;ws.binaryType='arraybuffer';m.buf=new Uint8Array(0);
-    ws.onopen=()=>send(pkt(0x10,cat(str('MQTT'),new Uint8Array([4,2,0,60]),str(cid))));
-    ws.onmessage=e=>{m.buf=cat(m.buf,new Uint8Array(e.data));parse()};
-    ws.onclose=ws.onerror=()=>{if(m.ws!==ws)return;m.ws=null;const was=m.up;m.up=false;clearInterval(m.ping);try{ws.close()}catch(e){}if(was&&onDown)onDown();if(!m.closed)setTimeout(open,2500)};
+    ws.onopen=()=>send(pkt(0x10,cat(str('MQTT'),new Uint8Array([4,2,1,44]),str(cid))));
+    ws.onmessage=e=>{m.seen=Date.now();m.buf=cat(m.buf,new Uint8Array(e.data));parse()};m.seen=Date.now();
+    ws.onclose=ws.onerror=()=>{if(m.ws!==ws)return;m.ws=null;const was=m.up;m.up=false;clearInterval(m.ping);try{ws.close()}catch(e){}if(was&&onDown)onDown();if(!m.closed){clearTimeout(m.rt);m.rt=setTimeout(open,m.fails++<4?500:2500)}};
   }
-  m.close=()=>{m.closed=true;clearInterval(m.ping);try{send(new Uint8Array([0xE0,0]));m.ws&&m.ws.close()}catch(e){}m.ws=null;m.up=false};
+  m.reconnect=()=>{if(m.closed)return;const ws=m.ws,was=m.up;m.ws=null;m.up=false;clearInterval(m.ping);clearTimeout(m.rt);if(ws){ws.onclose=ws.onerror=ws.onmessage=null;try{ws.close()}catch(e){}}if(was&&onDown)onDown();open()};
+  m.wake=away=>{if(!m.closed&&(!m.up||away>2000))m.reconnect()};
+  m.wd=setInterval(()=>{if(m.closed)return;if(m.up?Date.now()-m.seen>45000:m.ws&&m.ws.readyState===0&&Date.now()-m.seen>9000)m.reconnect()},4000);OL_LIVE.add(m);
+  m.close=()=>{m.closed=true;OL_LIVE.delete(m);clearInterval(m.wd);clearTimeout(m.rt);clearInterval(m.ping);try{send(new Uint8Array([0xE0,0]));m.ws&&m.ws.close()}catch(e){}m.ws=null;m.up=false};
   open();return m;
 }
 
@@ -119,7 +126,7 @@ function olMq(url,cid,subs,onMsg,onUp,onDown){
 function olConnect(role,code5,bi){return new Promise(async res=>{
   try{OL.key=await crypto.subtle.importKey('raw',await olSha('svk|'+code5),'AES-GCM',false,['encrypt','decrypt']);OL.h=olHex(await olSha('svt|'+code5)).slice(0,24)}
   catch(e){toast('Ce navigateur ne gère pas le chiffrement 😕');res(false);return}
-  const subs=role==='host'?[olT('c')]:[olT('h'),olT('p/'+OL.mid)];
+  const subs=role==='host'?[olT('c'),olT('h')]:[olT('h'),olT('p/'+OL.mid)];
   let done=false,to=null;const cid='sv'+Math.random().toString(36).slice(2,12);
   const mq=olMq(OL_BROKERS[bi],cid,subs,olOnMsg,()=>{OL.up=true;if(!done){done=true;clearTimeout(to);res(true)}else olReconnected();olRefresh()},()=>{OL.up=false;olRefresh()});
   OL.mq=mq;to=setTimeout(()=>{if(!done){done=true;mq.close();if(OL.mq===mq)OL.mq=null;res(false)}},7000);
@@ -200,7 +207,7 @@ function olAuto(){
 }
 function olTick(){
   if(OL.role!=='host')return;const now=Date.now();
-  Object.entries(OL.mem).forEach(([mid,me])=>{if(me.on&&now-me.last>16000){me.on=false;
+  Object.entries(OL.mem).forEach(([mid,me])=>{if(me.on&&now-me.last>300000){me.on=false;
     if(OL.holder===mid){olSetHolder(null);toast(`📴 ${me.name||'Un joueur'} ne répond plus : tu reprends la main`)}olRefresh()}});
   try{olAuto()}catch(e){}
   let st;try{st=olPubState()}catch(e){return}
