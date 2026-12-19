@@ -104,12 +104,13 @@ async function btLoad(tr){if(tr.res&&tr.res.c.length)return true;if(tr.loading)r
 const btCur=()=>{const r=X.cur.res;return r&&r.c[r.i]};
 
 /* ---------------------------------------------------------------- réglages */
-function btExtra(c){const d={bN:10,bClip:30,bAns:20,bPen:0};Object.keys(d).forEach(k=>{if(c[k]===undefined)c[k]=d[k]});
+function btExtra(c){const d={bN:10,bClip:30,bAns:20,bPen:0,bBonus:1};Object.keys(d).forEach(k=>{if(c[k]===undefined)c[k]=d[k]});
   const items=btItems();selFix(c,'bCats',items);
   return `<div class="sec"><h4>Nombre de musiques</h4>${nxSeg('bN',[[5,'5'],[10,'10'],[15,'15'],[20,'20'],[30,'30']])}</div>
   <div class="sec"><h4>Durée de l'extrait</h4>${nxSeg('bClip',[[15,'15 s'],[30,'30 s (entier)']])}<div class="hint">Le son vient d'extraits en ligne : il faut internet. Si un extrait est introuvable, l'appli passe à la musique suivante.</div></div>
   <div class="sec"><h4>Temps pour répondre après le buzzer</h4>${nxSeg('bAns',[[10,'10 s'],[20,'20 s'],[40,'40 s'],[0,'Libre']])}</div>
   <div class="sec"><h4>Mauvaise réponse</h4>${nxSeg('bPen',[[0,'Aucune pénalité'],[1,'−1 point']])}<div class="hint">Dans tous les cas, celui qui se trompe est bloqué pour cette musique.</div></div>
+  <div class="sec"><h4>Bonus « artiste + titre d'un coup »</h4>${nxSeg('bBonus',[[1,'⚡ Avec'],[0,'Sans']])}</div>
   <div class="sec"><h4>Styles (${selTot(c,'bCats',items)} musiques)</h4>${catTree('blind',items,{tree:BT_TREE,path:i=>[i.p,'x'],sel:()=>nc('blind').bCats,set:a=>{nc('blind').bCats=a},min1:1,rr:()=>renders.nxSetup(),chip:i=>chipA('bCats',i)})}
     <div class="hint">🔀 « Tout mélangé » pioche dans tous les styles. Les points : voir les règles.</div></div>`}
 
@@ -118,7 +119,7 @@ const btFields=tr=>tr.k==='a'?[['anime','🎌 Nom de l\'anime'],['num','🔢 Num
 const btLabel=tr=>tr.k==='a'?(tr.ty==='OP'?'🎌 OPENING D\'ANIMÉ':'🌙 ENDING D\'ANIMÉ'):((BT_TREE.find(t=>t[0]===tr.p)||[0,'🎵'])[1].toUpperCase());
 function btStart(){const c=nc('blind'),pool=btPool(c.bCats);
   if(!pool.length){toast('Aucune musique dans ces styles');return false}
-  Object.assign(X,{N:c.bN,R:Math.min(c.bN,pool.length),clip:c.bClip,ansT:c.bAns,pen:c.bPen,r:0,tot:{},fails:0});
+  Object.assign(X,{both:c.bBonus,N:c.bN,R:Math.min(c.bN,pool.length),clip:c.bClip,ansT:c.bAns,pen:c.bPen,r:0,tot:{},fails:0});
   const wf=f=>{const ps=[...new Set(f.map(x=>x.p))],p=rnd(ps);return rnd(f.filter(x=>x.p===p))},q=[];let l=pool.slice();
   const want=Math.min(pool.length,X.R+2);while(q.length<want){const it=bagPick('blind',l,x=>x.id,wf);q.push(it);l=l.filter(x=>x!==it)}
   X.q=q;btRound();return true}
@@ -151,7 +152,7 @@ function btGive(id,g){if(!g)return;addPts(id,g);X.rp[id]=(X.rp[id]||0)+g;X.tot[i
 function btApply(){const P=X.pend,who=X.v0,tr=X.cur,pt=BT_PTS[tr.k],ok=f=>P[f]&&P[f].r===1;let sum=0;const got=[],bad=[];
   if(P.num&&P.num.r===1&&!(X.fd.anime||ok('anime'))){P.num.r=0;P.num.need=1}
   Object.keys(P).forEach(f=>{if(P[f].r===1){X.fd[f]={by:who,v:P[f].v};sum+=pt[f];got.push(f)}else bad.push(f)});
-  if(ok('artist')&&ok('title'))sum+=pt.both;
+  if(X.both&&ok('artist')&&ok('title'))sum+=pt.both;
   if(sum)btGive(who,sum);
   const none=!Object.keys(P).length;
   if(bad.length||none)X.lock.push(who);
@@ -195,7 +196,7 @@ function btRender(b){
     b.innerHTML=`${topBar('🔔 Résultat')}${tag}<div class="pass" style="min-height:0">${av(playerById(L.who),70)}<div class="who">${btName(L.who)}</div></div>
       ${L.none?'<div class="banner">😶 Pas de réponse</div>':Object.keys(L.P).map(f=>{const x=L.P[f],lab=(F.find(a=>a[0]===f)||[0,f])[1];
         return `<div class="bchk"><div class="mk">${x.r===1?'✅':'❌'}</div><div class="tx">${esc(lab)}<small>« ${esc(x.v)} »${x.need?' · il faut d\'abord trouver l\'anime':''}</small></div><b>${x.r===1?'+'+pt[f]:''}</b></div>`}).join('')}
-      ${L.got.includes('artist')&&L.got.includes('title')?`<div class="banner">🎯 Artiste ET titre d'un coup : +${pt.both} de bonus !</div>`:''}
+      ${X.both&&L.got.includes('artist')&&L.got.includes('title')?`<div class="banner">🎯 Artiste ET titre d'un coup : +${pt.both} de bonus !</div>`:''}
       <div class="banner">${L.sum?'🎉 +'+L.sum+' point'+(L.sum>1?'s':''):(X.pen&&!L.got.length?'💥 −1 point, tu es bloqué':'🔒 Raté, tu es bloqué pour cette musique')}</div>
       ${found()}<button class="btn" onclick="btAfter()">${F.every(([f])=>X.fd[f])?'🎵 Voir la réponse':'▶️ Reprendre la musique'}</button>`;return}
   if(X.phase==='bres'){const u=btCur(),ids=Object.keys(X.rp);

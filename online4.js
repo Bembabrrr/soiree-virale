@@ -258,11 +258,11 @@ function o4QzView(el,v){
     el.onclick=e=>{const b=e.target.closest('[data-qa]');if(b){o4QzAnswer(b.dataset.qa,b.dataset.l||b.dataset.qa);return}
       if(e.target.closest('#o4Lib')){const i=el.querySelector('#o4La'),t=i&&i.value.trim();if(t)o4QzAnswer(t,t)}}}
   const old=el._v;el._v=v;if(!old||old.n!==v.n||old.left!==v.left)O4Q.rx=Date.now();
-  if(v.ph==='q'&&(!old||old.n!==v.n)){vibe(60);try{beep(880,.05,'triangle',.06)}catch(e){}}
+  if(v.ph==='q'&&(!old||old.n!==v.n)){O4Q.t0=Date.now();vibe(60);try{beep(880,.05,'triangle',.06)}catch(e){}}
   o4QzDraw(el)}
 function o4QzAnswer(v,label){
   const el=document.getElementById('olxView'),s=el&&el._v;if(!s||s.ph!=='q'||s.ans||(O4Q.n===s.n&&O4Q.sent))return;
-  O4Q.n=s.n;O4Q.sent=label;vibe(30);olxSend({t:'act',a:'qa',d:{v}});o4QzDraw(el)}
+  O4Q.n=s.n;O4Q.sent=label;vibe(30);olxSend({t:'act',a:'qa',d:{v,ms:Date.now()-O4Q.t0}});o4QzDraw(el)}
 function o4QzDraw(el){
   const v=el._v;if(!v||el._k!=='qz')return;const q=v.q||{},sent=v.ans||(O4Q.n===v.n?O4Q.sent:null);let h='';
   if(v.ph==='lobby')h=`<div class="big">✅</div><div class="msg">Tu es dans la partie !</div><div class="sub">En attente du lancement par l'hôte…</div>${o4QzBoard(v)}`;
@@ -287,7 +287,125 @@ function o4QzDraw(el){
 setInterval(()=>{const el=document.getElementById('olxView');if(!el||el._k!=='qz'||!el._v||el._v.ph!=='q'||el._v.left==null)return;
   const e=document.getElementById('o4tm');if(!e)return;const l=Math.max(0,Math.ceil(el._v.left-(Date.now()-O4Q.rx)/1000));e.textContent=l;e.className='tm'+(l<=3?' low':'')},250);
 
+/* ================================================================ v1.46 : « Tout sur 1 téléphone » (Sur le front, Chrono)
+   Secours si le salon en ligne bugge : on réglage par jeu (nc(g).one), activable aussi en pleine partie. */
+const o4OneOn=()=>!!(X&&(X.g==='fro'||X.g==='chr')&&stack[stack.length-1]==='nx'&&nc(X.g).one);
+{const _on=olxOnline;olxOnline=function(pid){return !o4OneOn()&&_on.apply(this,arguments)}}
+function o4OneSet(v){
+  if(!X||(X.g!=='fro'&&X.g!=='chr'))return;nc(X.g).one=!!v;sfx.tap();
+  /* la manche coupée en cours de route repart proprement sur ce téléphone (points déjà marqués gardés) */
+  if(v&&X.g==='fro'&&['fcount','fplay'].includes(X.phase)){clearInterval(X.cdInt);nxStop();X.fb=null;X.phase='fpass'}
+  if(v&&X.g==='chr'&&!X.auto&&(X.phase==='crun'||X.phase==='cstop')){chrCancel();X.phase=X.phase==='crun'?'cready':'cgo'}
+  renderNx();
+  if(v&&X.g==='chr'&&X.phase==='cguess'){const a=o4CgState().ans;Object.keys(a).forEach(id=>{const e=document.getElementById('cg_'+id);if(e&&!e.value)e.value=a[id]})}
+  try{olxTick()}catch(e){}}
+function o4OneBtn(){
+  try{
+    if(OL.role!=='host'||!X||(X.g!=='fro'&&X.g!=='chr')||/end/.test(X.phase))return;
+    const old=document.getElementById('o4One');if(old)old.remove();
+    const on=!!nc(X.g).one,w=document.getElementById('frw'),box=$('#nxBox');
+    const btn=`<button class="btn ghost small" onclick="event.stopPropagation();o4OneSet(${!on})">${on?'🌐 Repasser chacun sur son tél':'📱 Ça bugge ? Tout sur ce téléphone'}</button>`;
+    if(w)w.insertAdjacentHTML('beforeend',`<div id="o4One" style="position:absolute;bottom:6px;left:0;right:0;z-index:2;display:flex;justify-content:center">${btn}</div>`);
+    else if(box)box.insertAdjacentHTML('beforeend',`<div id="o4One" class="tvhide">${btn}</div>`)}catch(e){}}
+{const _r=renderNx;renderNx=function(){const r=_r.apply(this,arguments);o4OneBtn();return r}}
+{const _x=nxExtra8;nxExtra8=function(c){let h=_x.apply(this,arguments);
+  if(NG==='fro'||NG==='chr')h+=`<div class="sec"><div class="tog" onclick="nc().one=!nc().one;sfx.tap();renders.nxSetup()">📱 Tout sur 1 téléphone<div class="sw ${c.one?'on':''}"></div></div><div class="hint">En ligne : personne ne joue sur son propre téléphone, tout se passe sur celui-ci. À activer si ça bugge ou si ça lague.</div></div>`;
+  return h}}
+
+/* ================================================================ v1.47 : « Rafraîchir » chez le joueur */
+let o4RfAt=0;
+function o4Refresh(){
+  if(OL.role!=='member'||Date.now()-o4RfAt<3000)return;o4RfAt=Date.now();try{sfx.tap()}catch(e){}
+  /* on oublie les numéros reçus, on redessine tout et on rouvre la connexion : le « hello » de reconnexion fait tout renvoyer par l'hôte */
+  OL.rpv=-1;OLX.mx=0;OL.hseq=-1;const b=$('#olrBox');if(b)b.dataset.mode='';
+  OL_LIVE.forEach(x=>x.reconnect());olrRender();toast('🔄 Je redemande l\'écran…')}
+{const _r=olrRender;olrRender=function(){const r=_r.apply(this,arguments);
+  const bar=document.getElementById('olrBar');
+  if(bar&&!bar.querySelector('#o4Rf'))bar.insertAdjacentHTML('beforeend','<button id="o4Rf" onclick="o4Refresh()" style="margin-left:auto;border:none;border-radius:999px;padding:5px 11px;background:#ffffff1c;color:#fff;font:800 13px inherit;font-family:inherit">🔄 Rafraîchir</button>');
+  return r};renders.olr=olrRender}
+
+/* ================================================================ v1.47 : buzz et rapidité équitables
+   Blind Test : chaque joueur date son buzz à l'heure de l'hôte (horloges recalées), l'hôte attend un court
+   instant puis retient le plus ancien. Quiz : le temps de réponse est mesuré sur le téléphone du joueur. */
+const O4T={off:0,rtt:1e9,at:0,ask:0},O4_WAIT=900;
+setInterval(()=>{if(OL.role!=='member'||!OL.up)return;const n=Date.now();
+  if(n-O4T.ask>(O4T.rtt<1e9?20000:3000)){O4T.ask=n;olxSend({t:'act',a:'ts',d:{t0:n,rtt:O4T.last}})}},1000);
+const o4Stamp=()=>O4T.rtt<1e9?{at:Date.now()+O4T.off}:{};
+{const _p=olMemPriv;olMemPriv=function(m){
+  if(m&&m.t==='ts'){const n=Date.now(),rtt=n-m.t0;O4T.last=rtt;if(rtt>=0&&(rtt<=O4T.rtt||n-O4T.at>60000)){O4T.rtt=rtt;O4T.at=n;O4T.off=m.th-(m.t0+rtt/2)}return}
+  return _p.apply(this,arguments)}}
+let o4Bq=null;
+const _btBuzz=btBuzz;
+btBuzz=function(id,at){
+  if(!X||X.phase!=='bplay'||X.lock.includes(id))return;
+  if(OL.role!=='host'||!X.ids.some(i=>olxOnline(i)))return _btBuzz(id);
+  const now=Date.now();at=Math.min(now,Math.max(now-2500,+at||now));
+  if(o4Bq&&o4Bq.x===X&&o4Bq.r===X.r){if(at<o4Bq.at){o4Bq.at=at;o4Bq.id=id}return}
+  const q=o4Bq={id,at,x:X,r:X.r};BT_AU.pause();nxStop();
+  setTimeout(()=>{if(o4Bq!==q)return;o4Bq=null;if(X===q.x&&X.r===q.r&&X.phase==='bplay')_btBuzz(q.id)},O4_WAIT)};
+{const _a=olxAct;olxAct=function(pid,m){
+  const d=m.d||{};
+  if(m.a==='ts'){const mid=olMidOf(pid);if(mid)olSend(olT('p/'+mid),{t:'ts',t0:d.t0,th:Date.now()},false,(OL.mem[mid]||{}).z);return}
+  if(m.a==='bz'){if(X&&X.g==='blind'&&X.phase==='bplay'&&X.ids.includes(pid))btBuzz(pid,d.at);return}
+  if(m.a==='qa'&&o4QzOn()&&d.ms>0){const t=X.qT0,rec=Date.now()-t;
+    X.qT0=Date.now()-Math.min(rec,Math.max(rec-4000,+d.ms));
+    try{return _a.apply(this,arguments)}finally{X.qT0=t}}
+  return _a.apply(this,arguments)}}
+
+/* ================================================================ v1.48 : « Reprendre un joueur » + voyant de connexion
+   L'hôte fait jouer sur son téléphone un joueur qui lague (O4S[pid]) : il est traité comme non connecté. */
+const O4S={};
+{const _m=olMidOf;olMidOf=function(pid){return O4S[pid]?null:_m.apply(this,arguments)}}
+{const _b=olxBuild;olxBuild=function(pid){return O4S[pid]?null:_b.apply(this,arguments)}}
+const o4Mems=()=>Object.entries(OL.mem).filter(([,m])=>m.pid&&playerById(m.pid));
+function o4Dot(m){const age=Date.now()-(m.last||0);
+  if(!m.on||age>12000)return ['🔴','coupé'];if(age>6500||m.rtt>1500)return ['🟠','lent'];return ['🟢','ok']}
+function o4Take(pid,v){
+  if(v){O4S[pid]=1;const e=Object.entries(OL.mem).find(([,m])=>m.pid===pid);if(e&&OL.holder===e[0])olSetHolder(null)}else delete O4S[pid];
+  OL.lastPub='';OL.lastHold='';OL.lastPassKey='';sfx.tap();
+  try{const c=tvCtx();if(!c.idle){if(c.g==='imp')renderGame();else if(c.g==='spy')renderSpy();else if(c.g==='men')renderMen();else renderNx()}}catch(e){console.error(e)}
+  try{olTick()}catch(e){}o4Players()}
+function o4PlayersHtml(){const ms=o4Mems();
+  return `<h3>📶 Connexion des joueurs</h3>${ms.length?ms.map(([,m])=>{const p=playerById(m.pid),d=O4S[m.pid]?['📱','sur ton téléphone']:o4Dot(m);
+    return `<div class="olm">${av(p,34)}<div class="nm">${esc(p.name)} <span class="st">· ${d[0]} ${d[1]}</span></div><button class="btn ghost small" style="width:auto;margin:0" onclick="o4Take('${m.pid}',${!O4S[m.pid]})">${O4S[m.pid]?'↩️ Sur le sien':'📱 Le prendre'}</button></div>`}).join(''):'<p>Personne n\'est connecté.</p>'}
+    <p class="hint">« Le prendre » : ses tours et ses votes passent sur ce téléphone. Les autres ne changent pas. S'il n'a pas encore reçu son mot, attends la manche suivante.</p>
+    <button class="btn" id="o4PlClose" onclick="closeModal()">Fermer</button>`}
+function o4Players(){openModal(o4PlayersHtml())}
+/* pastille en bas à gauche chez l'hôte : 📶 + état du plus mal loti, toucher pour la liste */
+setInterval(()=>{let b=document.getElementById('o4Net');const ms=OL.role==='host'?o4Mems():[];
+  if(OL.role!=='host')Object.keys(O4S).forEach(k=>delete O4S[k]);
+  if(!ms.length){if(b)b.remove();return}
+  if(!b){b=document.createElement('button');b.id='o4Net';b.onclick=()=>{sfx.tap();o4Players()};
+    b.style.cssText='position:fixed;left:8px;bottom:calc(8px + var(--sab,0px));z-index:39;border:1px solid #ffffff33;border-radius:999px;background:#11111bdd;color:#fff;font:800 13px sans-serif;padding:6px 11px';document.body.appendChild(b)}
+  const n={'🟢':0,'🟠':0,'🔴':0};ms.forEach(([,m])=>{if(!O4S[m.pid])n[o4Dot(m)[0]]++});
+  const t='📶 '+Object.entries(n).filter(x=>x[1]).map(x=>x[0]+x[1]).join(' ')+(Object.keys(O4S).length?' 📱'+Object.keys(O4S).length:'');if(b.textContent!==t)b.textContent=t},1500);
+{const _a=olxAct;olxAct=function(pid,m){if(m.a==='ts'){const mid=olMidOf(pid);if(mid&&OL.mem[mid]&&m.d&&m.d.rtt!=null)OL.mem[mid].rtt=+m.d.rtt}return _a.apply(this,arguments)}}
+
+/* ================================================================ v1.48 : télé sans délai
+   On envoie l'heure de FIN du chrono : la télé décompte seule, même si un envoi traîne. */
+let o4Tk=0;const O4E={sec:null,at:0};
+{const _k=nxTick;nxTick=function(){o4Tk=Date.now();return _k.apply(this,arguments)}}
+{const _s=tvState;tvState=function(){const st=_s.apply(this,arguments),now=Date.now();
+  if(st.live!=null)st.liveAt=now;
+  const m=st.tm&&String(st.tm).match(/^(?:(\d+):)?(\d+)\s*s?$/);
+  if(m){const sec=(+m[1]||0)*60+(+m[2]);
+    if(sec!==O4E.sec){const down=O4E.sec!==null&&O4E.sec-sec===1;O4E.sec=sec;O4E.at=down?(now-o4Tk<600?o4Tk:now):0}
+    if(O4E.at&&now-O4E.at<1400)st.end=O4E.at+sec*1000}
+  else O4E.sec=null;
+  return st}}
+/* test de liaison affiché sur l'écran « Mode télé » */
+setInterval(()=>{const e=document.getElementById('tvSt');if(!e||!tvOn||!window.SV||!SV.tvDelay||!SV.tvConnected())return;
+  const d=SV.tvDelay();if(d<0)return;
+  let n=document.getElementById('o4Dl');if(!n){n=document.createElement('div');n.id='o4Dl';n.className='hint center';e.after(n)}
+  n.innerHTML=d<150?`📶 Délai ${d} ms : parfait ✅`:d<600?`📶 Délai ${d} ms : correct 🟠`:`📶 Délai ${d} ms : trop lent 🔴<br>Branche la télé sur le <b>partage de connexion</b> de ce téléphone.`},1500);
+
 /* ================================================================ NOTES DE MISE À JOUR */
+if(typeof PATCH!=='undefined'){let e=PATCH.find(p=>p[0]==='1.48');if(!e){e=['1.48','20 décembre 2026',[]];PATCH.unshift(e)}
+  e[1]='20 décembre 2026';e[2].push("📶 En ligne : pastille de connexion chez l'hôte ; un joueur qui lague peut jouer sur le téléphone de l'hôte.",
+    "📺 Mode télé : la télé décompte le chrono toute seule, et le délai s'affiche (télé et téléphone).")}
+if(typeof PATCH!=='undefined'){let e=PATCH.find(p=>p[0]==='1.47');if(!e){e=['1.47','20 décembre 2026',[]];PATCH.unshift(e)}
+  e[1]='20 décembre 2026';e[2].push("🔄 En ligne : bouton « Rafraîchir » chez le joueur dont l'écran est figé.",
+    "⚖️ En ligne : un réseau lent ne pénalise plus au buzzer du Blind Test ni à la rapidité du Quiz.")}
 if(typeof PATCH!=='undefined'){let e=PATCH.find(p=>p[0]==='1.44');if(!e){e=['1.44','19 décembre 2026',[]];PATCH.unshift(e)}
   e[1]='19 décembre 2026';e[2].push("🌐 En ligne : tous les jeux se jouent maintenant sur son téléphone quand c'est à toi.",
     "🤳 Sur le front : le téléphone du joueur devient son front (capteur de mouvement chez lui). Pas de capteur ? L'hôte valide ✅ / ⏭️ à sa place.",
@@ -297,4 +415,8 @@ if(typeof PATCH!=='undefined'){let e=PATCH.find(p=>p[0]==='1.44');if(!e){e=['1.4
   try{const vn=v=>String(v).split('.').map(Number);PATCH.sort((a,b)=>{const x=vn(a[0]),y=vn(b[0]);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(y[i]||0)-(x[i]||0);if(d)return d}return 0})}catch(err){}}
 if(typeof PATCH!=='undefined'){let e=PATCH.find(p=>p[0]==='1.45');if(!e){e=['1.45','19 décembre 2026',[]];PATCH.unshift(e)}
   e[1]='19 décembre 2026';e[2].push("🧠 Quiz « tous en même temps » : les joueurs du salon en ligne rejoignent tout seuls et répondent dans l'appli, sans QR ni prénom à taper (le QR marche toujours).");
+  try{const vn=v=>String(v).split('.').map(Number);PATCH.sort((a,b)=>{const x=vn(a[0]),y=vn(b[0]);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(y[i]||0)-(x[i]||0);if(d)return d}return 0})}catch(err){}}
+if(typeof PATCH!=='undefined'){let e=PATCH.find(p=>p[0]==='1.46');if(!e){e=['1.46','20 décembre 2026',[]];PATCH.unshift(e)}
+  e[1]='20 décembre 2026';e[2].push("📱 Sur le front et Chrono : bouton « Tout sur 1 téléphone » (réglages, ou en pleine partie si ça bugge).",
+    "🎧 Blind Test : le bonus « artiste + titre d'un coup » peut être désactivé.");
   try{const vn=v=>String(v).split('.').map(Number);PATCH.sort((a,b)=>{const x=vn(a[0]),y=vn(b[0]);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(y[i]||0)-(x[i]||0);if(d)return d}return 0})}catch(err){}}

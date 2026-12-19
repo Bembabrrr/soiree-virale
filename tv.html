@@ -75,9 +75,32 @@ body{background-attachment:scroll}
 </div>
 <div class="tvoff" id="off">📡 Connexion au téléphone…<small>Vérifie que le mode télé est activé dans l'appli et que vous êtes sur le même Wi-Fi.</small></div>
 <div class="tvhint" id="hint">OK / clic = plein écran</div>
+<div id="net" style="position:fixed;left:8px;bottom:6px;font-size:2.2vh;font-weight:800;opacity:.75;z-index:5"></div>
 <script>
 var ver = 0, lastKey = '', lastHtml = '', fails = 0, lastS = null, liveBase = 0, liveInt = null;
 function $(id) { return document.getElementById(id); }
+/* v1.48 : chrono calculé par la télé. Horloge recalée sur le téléphone (/now), on garde la mesure la plus rapide. */
+var off0 = 0, best = 1e9, bestAt = 0, lastD = -1, endT = null, endFmt = false;
+function syncNow() {
+  var x = new XMLHttpRequest(), t0 = new Date().getTime();
+  x.open('GET', '/now?d=' + lastD + '&t=' + t0, true); x.timeout = 4000;
+  x.onload = function () {
+    if (x.status !== 200) return;
+    var t1 = new Date().getTime(), rtt = t1 - t0, r;
+    try { r = JSON.parse(x.responseText); } catch (e) { return; }
+    lastD = rtt;
+    if (rtt <= best || t1 - bestAt > 60000) { best = rtt; bestAt = t1; off0 = r.t - (t0 + rtt / 2); }
+    var n = $('net'); if (n) { n.innerHTML = '📶 ' + rtt + ' ms'; n.style.color = rtt < 150 ? '#4ade80' : rtt < 600 ? '#fbbf24' : '#f87171'; }
+  };
+  x.send();
+}
+function endTick() {
+  if (endT == null || best === 1e9) return;
+  var s = Math.max(0, Math.ceil((endT - (new Date().getTime() + off0)) / 1000)), e = $('tm');
+  var txt = endFmt ? Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + (s % 60) : String(s);
+  if (e && e.innerHTML !== txt) { e.innerHTML = txt; e.className = 'tvtm' + (s <= 3 ? ' low' : ''); }
+}
+setInterval(syncNow, 3000); setTimeout(syncNow, 200); setInterval(endTick, 100);
 function liveTick() {
   var e = $('live'); if (!e) return;
   var s = Math.max(0, (new Date().getTime() - liveBase) / 1000);
@@ -148,12 +171,13 @@ function render(s) {
   var tm = $('tm');
   if (s.tm) { tm.style.display = ''; tm.innerHTML = esc(s.tm); tm.className = 'tvtm' + (s.low ? ' low' : ''); }
   else tm.style.display = 'none';
+  endT = s.tm && s.end ? s.end : null; endFmt = !!s.tm && s.tm.indexOf(':') >= 0; endTick();
   renderBoard(s.board);
   var st = $('stage'), key = s.m + '|' + (s.g || '') + '|' + (s.ph || '') + '|' + (s.pub ? 1 : 0);
   var changed = key !== lastKey;
   /* Chrono aveugle : temps en direct, animé ici entre deux envois du téléphone */
   if (s.live != null) {
-    liveBase = new Date().getTime() - s.live * 1000;
+    liveBase = (s.liveAt && best !== 1e9 ? s.liveAt - off0 : new Date().getTime()) - s.live * 1000;
     if (lastKey !== key + '|live' || !$('live')) st.innerHTML = '<div class="tvcenter"><div class="tvlive" id="live">0,0</div><div class="tvmsg">' + esc(s.lmsg || '') + '</div></div>';
     if (!liveInt) liveInt = setInterval(liveTick, 50);
     liveTick(); lastHtml = ''; lastKey = key + '|live'; return;

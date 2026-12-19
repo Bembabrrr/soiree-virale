@@ -447,7 +447,7 @@ function o3SimSend(el){
 function o3BuzzView(el,v){
   if(el._k!=='buzz'){el._k='buzz';el._h='';el._vid='';OLXM.d=null;
     el.innerHTML=`<div class="olxv"><h3>🔔 Buzzer !</h3><div class="hint center" style="margin:0">Appuie dès que tu sais !</div><button class="btn cy olxbig" id="o3Bz" style="font-size:34px;padding:50px 10px;margin-top:14px">🔔 BUZZ</button></div>`;
-    el.onclick=e=>{if(e.target.closest('#o3Bz')&&!el._v.lock){vibe(60);olxSend({t:'act',a:'bz'})}}}
+    el.onclick=e=>{if(e.target.closest('#o3Bz')&&!el._v.lock){vibe(60);olxSend({t:'act',a:'bz',d:typeof o4Stamp==='function'?o4Stamp():{}})}}}
   el._v=v;const b=el.querySelector('#o3Bz');if(b){b.disabled=!!v.lock;b.textContent=v.lock?'🔒 Bloqué pour cette musique':'🔔 BUZZ'}}
 {const _r=olrRender;olrRender=function(){const r=_r.apply(this,arguments);
   try{const b=$('#olrBox');if(b&&b.dataset.mode==='who')o3ProfInject();o3TurnApply()}catch(e){console.error(e)}
