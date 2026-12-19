@@ -240,3 +240,5 @@ setInterval(()=>{if(!BT_AU.paused&&(!X||X.g!=='blind'||stack[stack.length-1]!=='
 if(typeof PATCH!=='undefined'){let e=PATCH.find(p=>p[0]==='1.37');if(!e){e=['1.37','19 décembre 2026',[]];PATCH.unshift(e)}
   e[2].push("🎧 Nouveau jeu : Blind Test ! Buzze, tape l'artiste et le titre, l'appli vérifie. Openings et endings d'animés : cite l'anime (+1), le numéro (+3), puis artiste et titre (jusqu'à 5). Rap FR, rap US, général US, général FR, K-pop ou tout mélangé, rangés par catégories et sous-catégories. Équipes et télé. Il faut internet pour le son.")}
 if(typeof renders!=='undefined'&&renders.home)renders.home();
+if(typeof PATCH!=='undefined'){let e=PATCH.find(p=>p[0]==='1.40');if(!e){e=['1.40','19 décembre 2026',[]];PATCH.unshift(e)}
+  e[2].push('🎧 Blind Test : vidéo explicative animée ajoutée (bouton sous « Compris ! »).')}
