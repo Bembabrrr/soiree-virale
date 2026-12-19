@@ -111,4 +111,17 @@ const row=document.querySelector('#home .row');
 if(row){const b=document.createElement('button');b.className='btn ghost small';b.id='tourBtn';b.onclick=()=>tourOpen();row.appendChild(b)}
 const lab=()=>{const b=document.getElementById('tourBtn');if(b)b.textContent=TOUR&&TOUR.phase==='run'?'🏆 Tournoi en cours':'🏆 Tournoi'};
 lab();const _hr=renders.home;renders.home=()=>{_hr();lab()};
-})();
+
+// ----- Tournoi sur la télé et en ligne : l'écran « tour » est publié comme un écran d'attente avec le classement du tournoi -----
+const tourInfo=()=>{
+  if(!TOUR||TOUR.phase==='setup')return '🏆 Tournoi : préparation';
+  if(TOUR.phase==='end'){const r=ranking(),top=r.length?r[0].g:0,w=r.filter(x=>x.g===top&&top>0).map(x=>x.p.name);return '🏁 Tournoi terminé'+(w.length?' · '+(w.length>1?'égalité : ':'vainqueur : ')+w.join(', '):'')}
+  const g=byId(TOUR.list[TOUR.i]);return '🏆 Tournoi · jeu '+(TOUR.i+1)+'/'+TOUR.list.length+' : '+(g?g.emoji+' '+g.name:TOUR.list[TOUR.i]);
+};
+const onTour=()=>{const sc=document.querySelector('.screen.active');return !!sc&&sc.id==='tour'};
+if(typeof tvState==='function'){const _ts=tvState;tvState=function(){
+  if(onTour()){return {m:'idle',next:tourInfo(),board:ranking().map(x=>{const o=tvPl(x.p.id,{});o.s=x.g;o.g=x.g;return o}).sort((a,b)=>b.s-a.s)}}
+  return _ts.apply(this,arguments)}}
+if(typeof olScreen==='function'){const _os=olScreen;olScreen=function(){
+  if(onTour()){return {m:'idle',next:tourInfo(),board:ranking().map(x=>[x.p.name,x.p.emoji||'😎',x.p.color,x.g,x.g]).sort((a,b)=>b[3]-a[3])}}
+  return _os.apply(this,arguments)}}})();
