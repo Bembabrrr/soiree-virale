@@ -420,3 +420,4 @@ if(typeof PATCH!=='undefined'){let e=PATCH.find(p=>p[0]==='1.46');if(!e){e=['1.4
   e[1]='20 décembre 2026';e[2].push("📱 Sur le front et Chrono : bouton « Tout sur 1 téléphone » (réglages, ou en pleine partie si ça bugge).",
     "🎧 Blind Test : le bonus « artiste + titre d'un coup » peut être désactivé.");
   try{const vn=v=>String(v).split('.').map(Number);PATCH.sort((a,b)=>{const x=vn(a[0]),y=vn(b[0]);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(y[i]||0)-(x[i]||0);if(d)return d}return 0})}catch(err){}}
+if(typeof PATCH!=='undefined')PATCH.unshift(['1.49','20 décembre 2026',["🛰️ En ligne : notre propre relais, plus rapide et plus fiable. Si un joueur voit « code invalide », il doit mettre son appli à jour."]]);

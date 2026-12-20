@@ -61,7 +61,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 
 /* ================================================================ 1) MODE EN LIGNE */
 const OL_WEB='https://bembabrrr.github.io/soiree-virale/';
-const OL_BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const OL_BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt','wss://relais-jeux.bembabrrr.workers.dev/mqtt'];   /* le 4e = relais perso, essayé en premier */
 const OL_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ';
 const OL_NOAUTO=['fro','chr'];   /* capteur de mouvement / chrono au centième : on reste sur le téléphone de l'hôte */
 const OL_BLOCK=/\bback\(|stack\s*=|\bgo\(|\bshow\(|localStorage|editPlayer|location|\bol[A-Z]\w*\(|tvStart|tvStop|confirmBox/;
@@ -146,7 +146,7 @@ async function olCreate(){
   if(OL.role)return;
   const code5=Array.from({length:5},()=>OL_ABC[Math.floor(Math.random()*OL_ABC.length)]).join('');
   OL.role='host';OL.busy=true;renders.ol();
-  for(let bi=0;bi<OL_BROKERS.length;bi++){
+  for(const bi of [3,0,1,2]){
     if(await olConnect('host',code5,bi)){
       OL.busy=false;OL.code=code5+(bi+1);OL.mem={};OL.holder=null;OL.pv=0;OL.lastPub='';OL.lastHold='';OL.lastPassKey='';
       clearInterval(OL.tick);OL.tick=setInterval(olTick,450);olTick();sfx.ok();renders.ol();olBadge();
