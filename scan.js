@@ -46,3 +46,5 @@ if(typeof PATCH!=='undefined'){let e=PATCH.find(p=>p[0]==='1.52');if(!e){e=['1.5
   e[2].push("📷 Bouton « Scanner un QR de salon » dans l'appli (accueil et « 🌐 En ligne ») : la caméra lit le QR et te fait rejoindre direct, sans passer par le navigateur.")}
 if(typeof PATCH!=='undefined'){let e=PATCH.find(p=>p[0]==='1.53');if(!e){e=['1.53','22 décembre 2026',[]];PATCH.unshift(e)}
   e[2].push("😀 25 emoji de réaction au lieu de 10 (les joueurs doivent tous avoir la 1.53 pour voir les nouveaux).")}
+if(typeof PATCH!=='undefined'){let e=PATCH.find(p=>p[0]==='1.54');if(!e){e=['1.54','22 décembre 2026',[]];PATCH.unshift(e)}
+  e[2].push("🤬 5 emoji de réaction en plus (colère, poing, explosion…) : 30 au total.")}

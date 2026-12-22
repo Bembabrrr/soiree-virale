@@ -38,7 +38,7 @@ body.o3flash::before{content:'';position:fixed;inset:0;background:radial-gradien
 
 const O3={th:{},thp:{},sidN:0,phN:0,pk:'',given:'',holdKey:'',ap:0,SM:null,R:null,gk:'~',hn:0,tk:'',pubT:Date.now(),upAt:0,wasUp:false,ep:0,hid:'',
   rxAt:{},pf:{e:'',c:'',ph:'',n:''},profPend:false,bt:false,dm:false,hostFx:'',fxT:0};
-const O3_RX=['😂','🔥','👏','😱','🤔','😡','❤️','💀','👀','🎉','🤣','😭','😎','🙄','👍','👎','🤯','🥳','😴','🤡','🙏','💯','🤮','😏','🥵'];
+const O3_RX=['😂','🔥','👏','😱','🤔','😡','❤️','💀','👀','🎉','🤣','😭','😎','🙄','👍','👎','🤯','🥳','😴','🤡','🙏','💯','🤮','😏','🥵','🤬','😤','😈','👊','💥'];
 if(settings.ready===undefined)settings.ready=true;
 if(settings.rx===undefined)settings.rx=true;
 
