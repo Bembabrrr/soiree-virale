@@ -44,3 +44,5 @@ async function qrScanOpen(){
 {const _h=window.handleBack;if(typeof _h==='function')window.handleBack=function(){const o=document.getElementById('qrScan');if(o&&o.classList.contains('open')){qsStop();return true}return _h.apply(this,arguments)}}
 if(typeof PATCH!=='undefined'){let e=PATCH.find(p=>p[0]==='1.52');if(!e){e=['1.52','22 décembre 2026',[]];PATCH.unshift(e)}
   e[2].push("📷 Bouton « Scanner un QR de salon » dans l'appli (accueil et « 🌐 En ligne ») : la caméra lit le QR et te fait rejoindre direct, sans passer par le navigateur.")}
+if(typeof PATCH!=='undefined'){let e=PATCH.find(p=>p[0]==='1.53');if(!e){e=['1.53','22 décembre 2026',[]];PATCH.unshift(e)}
+  e[2].push("😀 25 emoji de réaction au lieu de 10 (les joueurs doivent tous avoir la 1.53 pour voir les nouveaux).")}
