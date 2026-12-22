@@ -43,7 +43,7 @@ function o4ChrBuild(pid){
       return {view:{k:'sim',sid:'cg'+X.round+'_'+(X.real||0),me:S.ans[pid]!==undefined,d,tot:vs.length,kind:'num',t:'⏱️ Combien de temps ça a duré ?',hint:'Ton estimation en secondes (ex : 3,25)',unit:'s'},full:1}}
     return null}
   if(X.order&&pid===X.order[X.k]){
-    const cid='s'+X.round+'_'+X.k,base={cid,target:fmtS(X.target),vis:X.vis};
+    const cid='s'+X.round+'_'+X.k,base={cid,target:fmtS(X.target),vis:chrV(pid),rate:chrRate(pid)};
     if(ph==='cpass')return {view:Object.assign({k:'chr',ph:'pass'},base),full:1};
     if(ph==='cgo')return {view:Object.assign({k:'chr',ph:'go'},base),full:1};
     if(ph==='cstop')return {view:Object.assign({k:'chr',ph:'stop'},base),full:1}}
@@ -183,7 +183,7 @@ function o4ChrDraw(el){
 function o4ChrFlash(el){
   const v=el._v;if(!v||v.vis!=='flash'||v.ph==='ready'||v.ph==='run')return;
   const tick=()=>{if(!O4C.go||O4C.sent||el._k!=='chr')return;const d=document.getElementById('o4chd');if(!d)return;
-    const e=(performance.now()-O4C.t0)/1000;if(e>=1){d.textContent='???';return}d.textContent=e.toFixed(2).replace('.',',');requestAnimationFrame(tick)};
+    const e=(performance.now()-O4C.t0)/1000;if(e>=1){d.textContent='???';return}d.textContent=(e*(v.rate||1)).toFixed(2).replace('.',',');requestAnimationFrame(tick)};
   requestAnimationFrame(tick)}
 /* reprise après redessin : si le chrono local tourne déjà, relancer l'affichage éclair */
 setInterval(()=>{const el=document.getElementById('olxView');if(el&&el._k==='chr'&&el._v&&O4C.go&&!O4C.sent&&(el._v.ph==='stop')&&performance.now()-O4C.t0<1000)o4ChrFlash(el)},300);
@@ -376,7 +376,7 @@ setInterval(()=>{let b=document.getElementById('o4Net');const ms=OL.role==='host
   if(OL.role!=='host')Object.keys(O4S).forEach(k=>delete O4S[k]);
   if(!ms.length){if(b)b.remove();return}
   if(!b){b=document.createElement('button');b.id='o4Net';b.onclick=()=>{sfx.tap();o4Players()};
-    b.style.cssText='position:fixed;left:8px;bottom:calc(8px + var(--sab,0px));z-index:39;border:1px solid #ffffff33;border-radius:999px;background:#11111bdd;color:#fff;font:800 13px sans-serif;padding:6px 11px';document.body.appendChild(b)}
+    b.style.cssText='position:fixed;left:8px;bottom:calc(60px + var(--sab,0px));z-index:39;border:1px solid #ffffff33;border-radius:999px;background:#11111bdd;color:#fff;font:800 13px sans-serif;padding:6px 11px';document.body.appendChild(b)}
   const n={'🟢':0,'🟠':0,'🔴':0};ms.forEach(([,m])=>{if(!O4S[m.pid])n[o4Dot(m)[0]]++});
   const t='📶 '+Object.entries(n).filter(x=>x[1]).map(x=>x[0]+x[1]).join(' ')+(Object.keys(O4S).length?' 📱'+Object.keys(O4S).length:'');if(b.textContent!==t)b.textContent=t},1500);
 {const _a=olxAct;olxAct=function(pid,m){if(m.a==='ts'){const mid=olMidOf(pid);if(mid&&OL.mem[mid]&&m.d&&m.d.rtt!=null)OL.mem[mid].rtt=+m.d.rtt}return _a.apply(this,arguments)}}
@@ -421,3 +421,16 @@ if(typeof PATCH!=='undefined'){let e=PATCH.find(p=>p[0]==='1.46');if(!e){e=['1.4
     "🎧 Blind Test : le bonus « artiste + titre d'un coup » peut être désactivé.");
   try{const vn=v=>String(v).split('.').map(Number);PATCH.sort((a,b)=>{const x=vn(a[0]),y=vn(b[0]);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(y[i]||0)-(x[i]||0);if(d)return d}return 0})}catch(err){}}
 if(typeof PATCH!=='undefined')PATCH.unshift(['1.49','20 décembre 2026',["🛰️ En ligne : notre propre relais, plus rapide et plus fiable. Si un joueur voit « code invalide », il doit mettre son appli à jour."]]);
+/* ================================================================ v1.50 : QR → appli, boutons flottants
+   Boutons du bas : 📺 / 🌐 en bas, 😀 / 📶 juste au-dessus ; on laisse de la place sous l'écran pour pouvoir tout voir. */
+document.head.insertAdjacentHTML('beforeend','<style>body.o5pad .screen{padding-bottom:128px}</style>');
+setInterval(()=>document.body.classList.toggle('o5pad',!!OL.role),1000);
+/* carte affichée tant qu'Android ouvre les liens du salon dans le navigateur */
+const o5LinkOff=()=>{try{return !!(window.SV&&SV.linkState&&SV.linkState()===0)}catch(e){return false}};
+{const _r=renders.ol;renders.ol=function(){_r.apply(this,arguments);const b=$('#olBox');if(!b||!o5LinkOff())return;
+  b.insertAdjacentHTML('beforeend',`<div class="sec"><h4>📷 Ouvrir les QR dans l'appli</h4>
+    <div class="hint" style="margin:0 0 8px">Pour l'instant, scanner un QR ouvre le navigateur sur ce téléphone. À régler une seule fois : touche le bouton, active « Ouvrir les liens compatibles », puis coche <b>bembabrrr.github.io</b> dans « Ajouter un lien ».</div>
+    <button class="btn vi" onclick="sfx.tap();SV.linkSettings()">⚙️ Régler</button></div>`)}}
+document.addEventListener('visibilitychange',()=>{const s=document.querySelector('.screen.active');if(!document.hidden&&s&&s.id==='ol'&&!OL.busy&&!($('#olJoinIn')||{}).value)renders.ol()});
+if(typeof PATCH!=='undefined')PATCH.unshift(['1.50','21 décembre 2026',["📷 En ligne : le QR code peut ouvrir directement l'appli (réglage à faire une fois dans « 🌐 En ligne » si ton téléphone le demande).",
+  "😀 En ligne : le bouton emoji n'est plus par-dessus le bouton télé, et la pastille 📶 n'est plus par-dessus le bouton 🌐."]]);

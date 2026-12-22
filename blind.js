@@ -75,15 +75,16 @@ async function btJson(url){try{const ac=new AbortController(),t=setTimeout(()=>a
 function btJsonp(url){return new Promise(res=>{const cb='btdz'+Math.random().toString(36).slice(2),s=document.createElement('script');let done=false;
   const end=v=>{if(done)return;done=true;try{delete window[cb]}catch(e){window[cb]=undefined}s.remove();res(v)};window[cb]=d=>end(d);s.onerror=()=>end(null);setTimeout(()=>end(null),7000);
   s.src=url+(url.includes('?')?'&':'?')+'output=jsonp&callback='+cb;document.head.appendChild(s)})}
-function btScore(artist,title,tr){
+function btScore(artist,title,tr,rank){
   const BAD=/karaoke|tribute|instrumental|made famous|originally performed|in the style of|lullaby|8[- ]bit|music box|ringtone|piano version|cover version|backing track/i;
   if(BAD.test(artist+' '+title)&&!BAD.test(tr.ti.join(' ')+tr.art.join(' ')))return 0;
   if(/remix/i.test(title)&&!/remix/i.test(tr.ti.join(' ')))return 0;
   const an=btN(artist),tn=btNT(title),A=tr.art.map(btN).filter(Boolean),T=tr.ti.map(btNT).filter(Boolean);let s=0;
-  const nl=x=>/[^\x00-\x7f]/.test(x)&&!/[À-ÿ]/.test(x);
-  if(A.some(a=>an&&(an.includes(a)||(a.includes(an)&&an.length>2))))s+=2;else if(nl(artist))s+=1.5;
-  if(T.some(t=>tn&&(tn===t||tn.includes(t)||(t.includes(tn)&&tn.length>3))))s+=2;else if(nl(title))s+=1.5;
+  const nl=x=>/[^\x00-\x7f]/.test(x)&&!/[À-ÿ]/.test(x);let fa=0,ft=0;
+  if(A.some(a=>an&&(an.includes(a)||(a.includes(an)&&an.length>2))))s+=2;else if(nl(artist)){s+=1.5;fa=1}
+  if(T.some(t=>tn&&(tn===t||tn.includes(t)||(t.includes(tn)&&tn.length>3))))s+=2;else if(nl(title)){s+=1.5;ft=1}
   if(T.some(t=>tn===t))s+=.5;
+  if(fa&&ft&&!(rank<3))return 0; /* ni artiste ni titre reconnus (tout en japonais) : seulement si c'est un des 3 premiers résultats */
   return s}
 async function btFind(tr){
   const ccs=[...new Set([tr.cc||(tr.k==='a'?'jp':'us'),'us','fr','jp','gb'])],C=[],seen=new Set();
@@ -91,12 +92,12 @@ async function btFind(tr){
   const term=(tr.art[0]+' '+tr.ti[0]).replace(/\(.*?\)/g,' ').replace(/\s+/g,' ').trim();
   for(const cc of ccs.slice(0,4)){
     const j=await btJson('https://itunes.apple.com/search?entity=song&limit=12&country='+cc+'&term='+encodeURIComponent(term));
-    if(j&&j.results)j.results.forEach(r=>{if(!r.previewUrl)return;const sc=btScore(r.artistName,r.trackName,tr);if(sc>=3)add(r.previewUrl,(r.artworkUrl100||'').replace('100x100','400x400'),sc)});
+    if(j&&j.results)j.results.forEach((r,ri)=>{if(!r.previewUrl)return;const sc=btScore(r.artistName,r.trackName,tr,ri);if(sc>=3)add(r.previewUrl,(r.artworkUrl100||'').replace('100x100','400x400'),sc)});
     if(C.some(c=>c.sc>=4))break}
   if(!C.length){
     for(const q of ['artist:"'+tr.art[0]+'" track:"'+tr.ti[0].replace(/"/g,'')+'"',term]){
       const d=await btJsonp('https://api.deezer.com/search?limit=12&q='+encodeURIComponent(q));
-      if(d&&d.data)d.data.forEach(r=>{if(!r.preview)return;const sc=btScore((r.artist||{}).name,r.title,tr);if(sc>=3)add(r.preview,(r.album||{}).cover_big,sc)});
+      if(d&&d.data)d.data.forEach((r,ri)=>{if(!r.preview)return;const sc=btScore((r.artist||{}).name,r.title,tr,ri);if(sc>=3)add(r.preview,(r.album||{}).cover_big,sc)});
       if(C.length)break}}
   C.sort((a,b)=>b.sc-a.sc);return C}
 async function btLoad(tr){if(tr.res&&tr.res.c.length)return true;if(tr.loading)return tr.loading;
@@ -165,6 +166,19 @@ function btAfter(){sfx.tap();const F=btFields(X.cur);
 function btReveal(){nxStop();X.phase='bres';if(BT_AU.paused)BT_AU.play().catch(()=>{});renderNx()}
 function btNext(){sfx.tap();BT_AU.pause();if(X.r>=X.R){X.phase='bend';sfx.win()}else{btRound();return}renderNx()}
 const btName=id=>esc(playerById(id).name);
+/* en ligne : l'hôte n'a que son buzzer (et ceux des joueurs sans téléphone connecté) ; les autres buzzent chez eux */
+const btHere=id=>{try{return !(OL.role==='host'&&olxOnline(id))}catch(e){return true}};
+/* mode télé : le son sort de la télé (le téléphone joue en sourdine pour garder le chrono et la fin de l'extrait) */
+const btTvSnd=()=>{try{return !!(window.SV&&SV.tvAudio&&typeof tvOn!=='undefined'&&tvOn&&SV.tvConnected()&&SV.tvAudio())}catch(e){return false}};
+setInterval(()=>{const m=btTvSnd();if(BT_AU.muted!==m)BT_AU.muted=m},250);
+{const _ts=tvState;tvState=function(){const st=_ts.apply(this,arguments);
+  try{if(X&&X.g==='blind'&&['bplay','bans','bjury','bfb','bres'].includes(X.phase)&&typeof tvOn!=='undefined'&&tvOn&&window.SV&&SV.tvAudio){
+    const u=btCur(),now=Date.now();
+    if(u&&u.url&&BT_AU.src&&BT_AU.src===u.url||u&&BT_AU.src&&BT_AU.src.indexOf(u.url)===0){
+      const on=!BT_AU.paused&&!BT_AU.ended;
+      if(on){if(!X.sndOn||X.sndU!==u.url){X.sndAt=Math.round(now-BT_AU.currentTime*1000);X.sndU=u.url}}else{X.sndPos=Math.round(BT_AU.currentTime*10)/10}
+      X.sndOn=on;st.snd={u:u.url,k:u.url,on,at:X.sndAt||0,pos:X.sndPos||0}}}}catch(e){}
+  return st}}
 
 function btRender(b){
   const tr=X.cur,F=tr?btFields(tr):[],tag=tr?`<div class="btag">${btLabel(tr)} · ${X.r}/${X.R}</div>`:'';
@@ -177,7 +191,7 @@ function btRender(b){
       ${X.noplay?`<button class="btn cy" onclick="btResume()">▶️ Lancer le son</button>`:`<div class="timer" id="nxtm">${tfmt(X.left)}</div>`}
       ${found()}${X.lock.length?`<div class="hint center">🔒 Bloqués : ${X.lock.map(btName).join(', ')}</div>`:''}
       <div class="hint center">Buzz dès que tu sais !${tr.k==='a'?' Anime + numéro + artiste + titre.':' Artiste + titre.'}</div>
-      <div class="bbuz">${X.ids.map(id=>{const p=playerById(id);return `<button class="bbz ${X.lock.includes(id)?'lock':''}" onclick="btBuzz('${id}')">${av(p,54)}<span>${esc(p.name)}</span></button>`}).join('')}</div>
+      <div class="bbuz">${X.ids.filter(btHere).map(id=>{const p=playerById(id);return `<button class="bbz ${X.lock.includes(id)?'lock':''}" onclick="btBuzz('${id}')">${av(p,54)}<span>${esc(p.name)}</span></button>`}).join('')||'<div class="hint center" style="grid-column:1/-1">📲 Chacun buzze sur son téléphone</div>'}</div>
       <div class="row"><button class="btn ghost small" onclick="btReveal()">⏭️ Passer / révéler</button><button class="btn ghost small" onclick="btAlt()">🔄 Mauvais extrait ?</button></div>`;return}
   if(X.phase==='bans'){const p=playerById(X.who);
     b.innerHTML=`${topBar('🔔 Buzzer !',av(p,40))}${tag}<div class="pass" style="min-height:0">${av(p,86)}<div class="who">${esc(p.name)}</div>${tmMembers(X.who,'')?`<div class="hint center" style="margin:0">${tmMembers(X.who,'')}</div>`:''}</div>

@@ -739,7 +739,6 @@ Pokémon~Pokemon|1|Mezase Pokémon Master~Mezase Pokemon Master~Gotta Catch Em A
 Dragon Ball|1|Makafushigi Adventure!~Makafushigi Adventure|Hiroki Takahashi~Takahashi Hiroki
 Trigun|1|H.T.~HT|Tsuneo Imahori~Imahori Tsuneo
 FLCL~Fooly Cooly|1|Ride on Shooting Star|The Pillows~Pillows
-Berserk|1|Tell Me Why|Silver Fins
 Samurai Champloo|1|Battlecry|Nujabes~Shing02
 Gurren Lagann~Tengen Toppa Gurren Lagann|1|Sorairo Days|Shoko Nakagawa~Nakagawa Shoko
 Suzumiya Haruhi no Yuuutsu~Haruhi Suzumiya~The Melancholy of Haruhi Suzumiya|1|Bouken Desho Desho?~Bouken Desho Desho|Aya Hirano~Hirano Aya
@@ -810,7 +809,8 @@ Jujutsu Kaisen~JJK|2|give it back|Cö shu Nie~Co shu Nie~Cö Shu Nie
 Inuyasha~InuYasha|1|My Will|dream~Dream
 Death Note|1|Alumina|Nightmare
 Spy x Family~Spy Family|1|Comedy|Gen Hoshino~Hoshino Gen`,
-ed_cu:`Cowboy Bebop|1|The Real Folk Blues|The Seatbelts~Seatbelts~Yoko Kanno
+ed_cu:`Berserk|1|Waiting So Long|Silver Fins
+Cowboy Bebop|1|The Real Folk Blues|The Seatbelts~Seatbelts~Yoko Kanno
 Neon Genesis Evangelion~Evangelion~NGE|1|Fly Me to the Moon|Claire~Claire Littley
 K-On!~K-On|1|Don't say "lazy"~Don't say lazy|Hōkago Tea Time~Houkago Tea Time
 Toradora!~Toradora|1|Vanilla Salt|Yui Horie~Horie Yui

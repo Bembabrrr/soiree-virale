@@ -15,8 +15,8 @@ body.o3flash::before{content:'';position:fixed;inset:0;background:radial-gradien
 #o3Ban{position:fixed;left:50%;top:calc(12px + var(--sat,0px));transform:translate(-50%,-200%);z-index:9995;background:linear-gradient(135deg,#25F4EE,#a78bfa);color:#031;font-weight:900;font-size:19px;padding:12px 20px;border-radius:30px;box-shadow:0 8px 28px #0008;pointer-events:none;white-space:nowrap}
 #o3Ban.go{animation:o3b 2.6s ease both}
 @keyframes o3b{0%{transform:translate(-50%,-200%)}12%,80%{transform:translate(-50%,0)}100%{transform:translate(-50%,-200%)}}
-#o3RxB{position:fixed;right:12px;bottom:calc(16px + var(--sab,0px));width:46px;height:46px;border-radius:50%;border:none;background:#1b1b2ecc;font-size:24px;z-index:9980;box-shadow:0 4px 14px #0007;backdrop-filter:blur(6px)}
-#o3RxT{position:fixed;right:10px;bottom:calc(70px + var(--sab,0px));z-index:9981;display:none;grid-template-columns:repeat(5,1fr);gap:4px;background:#14142bee;border-radius:18px;padding:8px;box-shadow:0 8px 26px #000a}
+#o3RxB{position:fixed;right:8px;bottom:calc(66px + var(--sab,0px));width:46px;height:46px;border-radius:50%;border:none;background:#1b1b2ecc;font-size:24px;z-index:9980;box-shadow:0 4px 14px #0007;backdrop-filter:blur(6px)}
+#o3RxT{position:fixed;right:10px;bottom:calc(120px + var(--sab,0px));z-index:9981;display:none;grid-template-columns:repeat(5,1fr);gap:4px;background:#14142bee;border-radius:18px;padding:8px;box-shadow:0 8px 26px #000a}
 #o3RxT.open{display:grid}
 #o3RxT button{border:none;background:none;font-size:28px;padding:4px 6px}
 .o3rx{position:fixed;bottom:calc(80px + var(--sab,0px));z-index:9985;pointer-events:none;text-align:center;animation:o3r 2.8s ease-out forwards}
@@ -555,7 +555,7 @@ function o3CardActs(el,card,quiet){
 function o3UnkAdd(c,pid,card){
   if(!card||!c||!['pass','reveal','play','ask','draw'].includes(c.ph))return card;
   let has=false;
-  try{if(c.g==='imp')has=!G.custom&&!(pid===G.white||(G.imps.includes(pid)&&G.mode==='none'));else if(c.g==='spy')has=!(S.spies.includes(pid)&&!S.spyGroup);else if(c.g==='fau')has=pid!==X.fake}catch(e){}
+  try{if(c.g==='imp')has=!G.custom&&!(pid===G.white||(G.imps.includes(pid)&&G.mode==='none'));else if(c.g==='spy')has=!(S.spies.includes(pid)&&!S.spyGroup);else if(c.g==='fau')has=pid!==X.fake||!!X.close}catch(e){}
   return has?Object.assign({},card,{ra:{unk:1}}):card}
 
 /* carte de l'hôte (plus de « passe le téléphone » quand tous les autres sont connectés) */

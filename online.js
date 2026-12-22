@@ -566,4 +566,12 @@ if(localStorage.getItem('sv_volet')==='na')naSet(true,true);
 olBadge();
 renders.home();
 /* lien d'invitation : https://…/soiree-virale/#j=CODE */
-{const m=/[#&]j=([A-Za-z0-9]{6})/.exec(location.hash||'');if(m){history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>olJoin(m[1]),50)}}
+{const q=location.search,m=/[?#&]j=([A-Za-z0-9]{6})/.exec(q+(location.hash||''));if(m){history.replaceState(null,'',location.pathname);
+  /* page web sur Android : proposer l'appli (sans l'appli, Android revient ici avec web=1) */
+  const ask=!window.SV&&/Android/i.test(navigator.userAgent)&&!/[?&]web=1/.test(q);
+  setTimeout(()=>ask?olAskApp(m[1]):olJoin(m[1]),50)}}
+function olAskApp(code){
+  const u=OL_WEB.replace('https://','')+'?j='+code,fb=encodeURIComponent(OL_WEB+'?web=1&j='+code);
+  openModal(`<h3>🎉 Rejoindre le salon ${esc(code)}</h3>
+  <a class="btn" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box" href="intent://${u}#Intent;scheme=https;package=fr.bemba.soireevirale;S.browser_fallback_url=${fb};end">📲 Ouvrir dans l'appli</a>
+  <button class="btn ghost" onclick="closeModal();olJoin('${code}')">🌐 Continuer ici, sans l'appli</button>`)}

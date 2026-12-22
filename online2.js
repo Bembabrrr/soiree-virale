@@ -82,7 +82,7 @@ function olxCard(c,pid){
     imp=isSpy;lbl='ton rôle';
   }else{
     h=OLX.sec[pid];if(!h||['intro','theme','res'].includes(ph))return null;
-    imp=g==='fau'?pid===X.fake:false;lbl=g==='fau'?'ton rôle ou ton mot':g==='cla'?'ton nombre':g==='reg'?'ta règle':g==='per'?'ton perso':'ta note';
+    imp=g==='fau'?pid===X.fake&&!X.close:false;lbl=g==='fau'?'ton rôle ou ton mot':g==='cla'?'ton nombre':g==='reg'?'ta règle':g==='per'?'ton perso':'ta note';
   }
   return {h:olxSpoil(h),imp,lbl}}
 
@@ -95,7 +95,7 @@ function olxPts(flat){
 function olxLiveFor(){return OLX.live&&X&&OLX.live.k===X.k?{c:OLX.live.c,p:OLX.live.pts}:null}
 function olxFauHost(id){
   const b=$('#nxBox'),p=playerById(id),tot=X.seq.length;
-  b.innerHTML=`${topBar('🎨 '+(X.hid?'Thème secret':esc(X.th.name)))}<div class="say">${av(p,46)}<div><b>${esc(p.name)} dessine sur son téléphone</b><span class="hint" style="margin:0">UN seul trait · trait ${X.k+1}/${tot}</span></div></div>
+  b.innerHTML=`${topBar('🎨 '+(X.hid?'Thème secret':esc(X.th.name)))}<div class="say">${av(p,46)}<div><b>${esc(p.name)} dessine sur son téléphone</b><span class="hint" style="margin:0">Trait ${X.k+1}/${tot}</span></div></div>
   <canvas id="fauCv" class="fcv"></canvas>
   <div class="hint center">${X.cur?'✅ Trait fait : '+esc(p.name)+' valide…':'✏️ Il dessine…'}</div>
   <button class="btn ghost small" onclick="OLX.local['${id}']=1;OLX.live=null;sfx.tap();renderNx()">📲 Dessiner à sa place sur ce téléphone</button>`;
@@ -372,7 +372,7 @@ function olxDrawUI(){
   const el=$('#olxView'),d=OLXM.d;if(!el||!d)return;
   const h=el.querySelector('.olxdh'),t=el.querySelector('.olxdt'),bt=el.querySelector('.olxdb');if(!h)return;
   h.textContent=d.mine?'✏️ À toi de dessiner !':`${d.who[1]} ${d.who[0]} dessine…`;
-  t.textContent=d.mine?`UN seul trait, sans lever le doigt · trait ${d.i}/${d.tot}`:`Trait ${d.i}/${d.tot} · ${d.t}`;
+  t.textContent=d.mine?`Un trait, sans lever le doigt · trait ${d.i}/${d.tot}`:`Trait ${d.i}/${d.tot} · ${d.t}`;
   const has=d.cur||d.pend;
   const html=d.mine&&has&&!d.sent?'<button class="btn ghost small" data-d="redo">↩️ Refaire</button><button class="btn cy small" data-d="ok">✅ Valider</button>':d.mine&&d.sent?'<div class="hint center" style="width:100%">✅ Envoyé !</div>':d.mine?'<div class="hint center" style="width:100%">Dessine ton trait dans le cadre 👆</div>':'';
   if(bt._h!==html){bt._h=html;bt.innerHTML=html}}

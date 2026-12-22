@@ -2359,7 +2359,7 @@ let nxCfg=store.get('sv_nxcfg',{});
 const saveNx=()=>store.set('sv_nxcfg',nxCfg);
 function nxUnivs(g){const d=NX[g];let l=UNIV.filter(d.ok);if(d.custom)l=customThemes.map(t=>({id:'c_'+t.id,name:t.name,emoji:t.emoji,chars:t.words,custom:1})).concat(l);return l}
 function nc(g){g=g||NG;if(!nxCfg[g])nxCfg[g]={sel:players.map(p=>p.id),univ:nxUnivs(g).filter(u=>!u.custom).map(u=>u.id)};const c=nxCfg[g];
-  const def={claMode:'pts',streak:0,time:60,lives:3,alpTime:10,alpLetters:5,goal:5,teams:null,fauTh:['objanime','animaux','bouffe','lieux','divers'],fauTurns:2,jauRounds:7,jauSh:true,quiLv:['soft','shonen'],chrMode:'guess',chrTarget:10,chrVis:'flash',chrGoal:3,estCat:['anime','gen'],estRounds:10,frTh:['anime','objanime','foot','film','animaux','divers'],frTime:60,frSensor:true,drU:null,drBudget:100,drSize:5,cat:'show',chrTv:false,mdpDiff:false,mdpTime:0,quiMode:'one',quiN:5,fauReplay:true,tm:0,tmA:{}};Object.keys(def).forEach(k=>{if(c[k]===undefined)c[k]=def[k]});
+  const def={claMode:'pts',streak:0,time:60,lives:3,alpTime:10,alpLetters:5,goal:5,teams:null,fauTh:['objanime','animaux','bouffe','lieux','divers'],fauTurns:2,fauPer:1,fauClose:0,jauRounds:7,jauSh:true,quiLv:['soft','shonen'],chrImp:0,chrImpK:'rand',chrMode:'guess',chrTarget:10,chrVis:'flash',chrGoal:3,estCat:['anime','gen'],estRounds:10,frTh:['anime','objanime','foot','film','animaux','divers'],frTime:60,frSensor:true,drU:null,drBudget:100,drSize:5,cat:'show',chrTv:false,mdpDiff:false,mdpTime:0,quiMode:'one',quiN:5,fauReplay:true,tm:0,tmA:{}};Object.keys(def).forEach(k=>{if(c[k]===undefined)c[k]=def[k]});
   /* v1.17 : nouveaux thèmes de culture générale + persos d'anime ultra connus cochés d'office */
   if(!c.v117){const nw=MORE_GEN5.map(u=>u.id);c.univ=[...new Set(c.univ.concat(nxUnivs(g).filter(u=>nw.includes(u.id)).map(u=>u.id)))];c.v117=1}
   /* v1.15 : nouveaux univers shōnen cochés, et contenu shōnen ajouté aux jeux sans univers */
@@ -3019,7 +3019,7 @@ Object.assign(NX,{
  est:{t:'Juste Estimation',e:'🎯',min:2,free:1,ok:()=>false}
 });
 Object.assign(NX_RULES,{
- fau:`1. Un thème s'affiche pour tout le monde, ex : <b>Animaux</b>.<br>2. Chacun reçoit le mot secret (ex : « Girafe »)… sauf l'<b>imposteur</b>, qui ne connaît que le thème.<br>3. Chacun son tour, on ajoute <b>UN seul trait</b> au dessin, sans lever le doigt. On fait 2 tours (réglable).<br>4. Discutez, puis désignez l'imposteur.<br><b>Points</b> : imposteur pas démasqué = +2 pour lui. Démasqué, il peut encore deviner le mot : s'il trouve, +2 pour lui, sinon +1 pour tous les autres.`,
+ fau:`1. Un thème s'affiche pour tout le monde, ex : <b>Animaux</b>.<br>2. Chacun reçoit le mot secret (ex : « Girafe »)… sauf l'<b>imposteur</b>, qui ne connaît que le thème.<br>3. Chacun son tour, on ajoute <b>UN seul trait</b> au dessin, sans lever le doigt. On fait 2 tours (réglable), avec 1 ou 2 traits à chaque tour. Option : l'imposteur reçoit un mot proche au lieu de rien.<br>4. Discutez, puis désignez l'imposteur.<br><b>Points</b> : imposteur pas démasqué = +2 pour lui. Démasqué, il peut encore deviner le mot : s'il trouve, +2 pour lui, sinon +1 pour tous les autres.`,
  jau:`1. L'appli tire une jauge, ex : <b>Froid ⟷ Chaud</b>, et cache une cible dessus.<br>2. L'<b>indiceur</b> (ça tourne à chaque manche) est le seul à voir la cible. Il donne un indice, ex : « Un café » si la cible est plutôt côté chaud.<br>3. Les autres discutent et placent le curseur ensemble.<br><b>Points</b> : en plein dans le mille = 4, très proche = 3, proche = 2. L'indiceur marque les points de sa manche, et le score du groupe s'additionne.`,
  qui:`1. Une question tombe, ex : <b>« Qui de nous finira en prison en premier ? »</b><br>2. On se passe le téléphone : chacun vote <b>en secret</b> pour quelqu'un (on peut voter pour soi).<br>3. Révélation du classement !<br><b>Points</b> : +1 à ceux qui ont voté comme la majorité. Niveaux <b>Soft</b> et <b>Épicé</b> au choix dans les réglages.`,
  chr:`<b>🙈 Devine la durée</b> (comme la trend) : le maître du temps (ça tourne) lance puis arrête le chrono sans que personne ne voie l'écran. Chacun annonce combien de temps ça a duré, ex : « 3,25 s ». Le plus proche marque 1 point.<br><br><b>🎯 Arrête-toi pile</b> : chacun son tour, lance le chrono et arrête-le pile à la cible (ex : 10,00 s). Le chrono est visible 1 seconde puis disparaît, ou n'est pas affiché du tout (au choix). Le plus proche marque 1 point.<br><br>Le premier à 3 points (réglable) gagne la partie.`,
@@ -3034,7 +3034,9 @@ const fauThemes=()=>allThemes().filter(t=>(!/^u_|^mix/.test(t.id)||FAU_DRAW.has(
 function nxExtra8(c){
   if(NG==='fau'){const th=fauThemes();c.fauTh=c.fauTh.filter(id=>th.some(t=>t.id===id));if(!c.fauTh.length)c.fauTh=[th[0].id];
     return `<div class="sec"><h4>Thèmes des mots à dessiner (${c.fauTh.length}) <a onclick="go('themes')">Créer</a></h4>${catTree('fau',th,{sel:()=>nc('fau').fauTh,set:a=>{nc('fau').fauTh=a},min1:1,rr:()=>renders.nxSetup(),chip:t=>`<button class="chip ${c.fauTh.includes(t.id)?'on':''}" style="padding-left:12px" onclick="nxArrTog('fauTh','${t.id}')">${esc(t.emoji)} ${esc(t.name)}</button>`})}<div class="hint">Les thèmes avec des objets, des animaux ou des lieux sont les plus faciles à dessiner.</div></div>
-    <div class="sec"><h4>Traits par joueur</h4>${nxSeg('fauTurns',[[1,'1 trait'],[2,'2 traits'],[3,'3 traits']])}</div>
+    <div class="sec"><h4>Tours de table</h4>${nxSeg('fauTurns',[[1,'1 tour'],[2,'2 tours'],[3,'3 tours']])}</div>
+    <div class="sec"><h4>Traits à chaque tour</h4>${nxSeg('fauPer',[[1,'1 trait'],[2,'2 traits']])}<div class="hint">Avec 2 traits, chacun dessine deux traits d'affilée (en levant le doigt entre les deux) avant de passer au suivant.</div></div>
+    <div class="sec"><h4>Mot de l'imposteur</h4>${nxSeg('fauClose',[[0,'🎭 Aucun mot (il bluffe)'],[1,'🔗 Mot proche']])}<div class="hint">${c.fauClose?"L'imposteur reçoit un mot proche du vrai (même univers) et ne sait pas qu'il est l'imposteur. Pas de dernière chance : s'il est démasqué, les autres gagnent.":"L'imposteur sait qu'il l'est et ne connaît pas le mot."}</div></div>
     <div class="sec"><div class="tog" onclick="nc().fauReplay=!nc().fauReplay;sfx.tap();renders.nxSetup()">🎬 Replay des tracés à la fin<div class="sw ${c.fauReplay?'on':''}"></div></div><div class="hint">À la fin de la manche, le dessin se refait trait par trait, avec le nom de celui qui l'a tracé (aussi sur la télé).</div></div>`}
   if(NG==='jau')return `<div class="sec"><h4>Nombre de manches</h4>${nxSeg('jauRounds',[[5,'5'],[7,'7'],[10,'10'],[15,'15']])}</div>
     <div class="sec"><div class="tog" onclick="nc().jauSh=!(nc().jauSh!==false);sfx.tap();renders.nxSetup()">⚔️ Jauges shōnen (7 fois sur 10)<div class="sw ${c.jauSh!==false?'on':''}"></div></div><div class="hint">Ex : « Pouvoir nul ⟷ Pouvoir cheaté », « Arc ennuyeux ⟷ Arc légendaire ». L'indice se donne avec un perso, un arc, une attaque… (${SPECTRA_SH.length} jauges shōnen)</div></div>`;
@@ -3046,7 +3048,8 @@ function nxExtra8(c){
   if(NG==='chr')return `<div class="sec"><h4>Mode de jeu</h4>${nxSeg('chrMode',[['guess','🙈 Devine la durée'],['stop','🎯 Arrête-toi pile']])}
     <div class="hint">${c.chrMode==='guess'?'Le maître du temps lance et arrête le chrono sans voir l\'écran, et tout le monde devine combien de temps ça a duré.':'Chacun son tour, arrête le chrono au plus près de la cible.'}</div></div>
     ${c.chrMode==='stop'?`<div class="sec"><h4>Cible</h4>${nxSeg('chrTarget',[[5,'5 s'],[10,'10 s'],[15,'15 s'],[0,'🎲 Hasard']])}<div class="hint">${c.chrTarget?'':'Une cible entre 5 et 20 s, tirée à chaque manche.'}</div></div>
-    <div class="sec"><h4>Affichage du chrono</h4>${nxSeg('chrVis',[['flash','👁️ Visible 1 s puis caché'],['none','🚫 Aucun chrono']])}</div>`:''}
+    <div class="sec"><h4>Affichage du chrono</h4>${nxSeg('chrVis',[['flash','👁️ Visible 1 s puis caché'],['none','🚫 Aucun chrono']])}</div>
+    <div class="sec"><div class="tog" onclick="nc().chrImp=!nc().chrImp;sfx.tap();renders.nxSetup()">🎭 Mode imposteur<div class="sw ${c.chrImp?'on':''}"></div></div>${c.chrImp?`<h4 style="margin-top:10px">Ce que voit l'imposteur</h4>${nxSeg('chrImpK',[['fake','🐢 Faux chrono'],['none','🚫 Rien'],['rand','🎲 Hasard']])}`:''}<div class="hint">${c.chrImp?"Un imposteur secret (3 joueurs minimum). Les autres voient le chrono 1 s ; lui a un faux chrono (qui défile trop vite ou trop lentement, sans qu'il le sache) ou rien du tout. Quand tout le monde a joué, comparez les temps et désignez-le. Pas démasqué : +2 pour lui. Démasqué : +1 pour chaque autre.":"Un joueur secret a un chrono truqué : à vous de le démasquer."}</div></div>`:''}
     <div class="sec"><h4>Points pour gagner</h4><div class="stepper"><button onclick="nxStep('chrGoal',-1,1,10)">−</button><b>${c.chrGoal}</b><button onclick="nxStep('chrGoal',1,1,10)">＋</button></div></div>
     <div class="sec"><div class="tog" onclick="nc().chrTv=!nc().chrTv;sfx.tap();renders.nxSetup()">📺 Chrono en direct sur la télé<div class="sw ${c.chrTv?'on':''}"></div></div><div class="hint">${c.chrTv?(c.chrMode==='guess'?'Avec le mode télé, le temps défile en direct sur la télé pour les spectateurs. Le maître du temps et ceux qui devinent lui tournent le dos !':'Avec le mode télé, la salle voit le temps défiler sur la télé. Le joueur qui arrête le chrono lui tourne le dos !'):'La télé n\'affiche pas le temps pendant que le chrono tourne.'}</div></div>`;
   if(NG==='est')return `<div class="sec"><h4>Questions</h4><div class="chips"><button class="chip ${c.estCat.includes('anime')?'on':''}" style="padding-left:12px" onclick="nxArrTog('estCat','anime')">🎌 Animés & mangas (${EST_Q.filter(q=>q[3]==='a').length})</button><button class="chip ${c.estCat.includes('gen')?'on':''}" style="padding-left:12px" onclick="nxArrTog('estCat','gen')">🌍 Culture générale (${EST_Q.filter(q=>q[3]==='g').length})</button><button class="chip ${c.estCat.includes('mine')?'on':''}" style="padding-left:12px" onclick="nxArrTog('estCat','mine')">✍️ Mes questions (${estMine().length})</button></div>
@@ -3064,11 +3067,17 @@ const parseNum=v=>parseFloat(String(v).replace(/\s| /g,'').replace(',','.'));
 
 /* ================== LE FAUSSAIRE ================== */
 function fauNew(){const c=nc('fau'),all=fauThemes(),th=c.cat==='rand'?all:all.filter(t=>c.fauTh.includes(t.id));X.th=wPick(th.length?th:all,isShTheme);X.word=rnd(X.th.words);X.hid=c.cat!=='show';X.phase='theme';X.strokes=[];X.cur=null;X.secret=null;X.reroll=null;X.rpDone=false}
+function fauNear(){
+  const ws=X.th.words,pool=new Set(ws);let n=null;
+  try{const c=relWords(X.word,'close',pool,X.th);if(c&&c.length)n=rnd(c)}catch(e){}
+  if(!n){const o=ws.filter(w=>w!==X.word);if(o.length)n=bagPick('fau_n_'+X.th.id,o)}
+  return n}
 function fauDeal(){
   X.fake=fairPick(X.ids,1)[0];fairNote([X.fake],X.ids);const thL=X.hid?SECRET_CAT:esc(X.th.emoji+' '+X.th.name);
-  X.secret=id=>id===X.fake?`<div class="k">Ton rôle</div><div class="w" style="color:var(--pk)">🎭 IMPOSTEUR</div><div class="t">${thL}</div><div class="hint center">Tu ne connais pas le mot${X.hid?' ni même le thème':''}. Dessine comme si tu savais… et essaie de le deviner !</div>`
+  X.close=!!nc('fau').fauClose;X.near=X.close?fauNear():null;if(!X.near)X.close=false;
+  X.secret=id=>id===X.fake&&X.close?`<div class="k">Le mot à dessiner</div><div class="w">${esc(X.near)}</div><div class="t">${thL}</div><div class="hint center">Un trait qui prouve que tu sais… sans aider l'imposteur !</div>`:id===X.fake?`<div class="k">Ton rôle</div><div class="w" style="color:var(--pk)">🎭 IMPOSTEUR</div><div class="t">${thL}</div><div class="hint center">Tu ne connais pas le mot${X.hid?' ni même le thème':''}. Dessine comme si tu savais… et essaie de le deviner !</div>`
     :`<div class="k">Le mot à dessiner</div><div class="w">${esc(X.word)}</div><div class="t">${thL}</div><div class="hint center">Un trait qui prouve que tu sais… sans aider l'imposteur !</div>`;
-  X.afterDeal=()=>{X.secret=null;let o=X.ids.slice();for(let k=0;k<20&&o[0]===X.fake;k++)o=shuffle(o);X.seq=[];for(let t=0;t<nc('fau').fauTurns;t++)X.seq=X.seq.concat(o);X.k=0;X.cur=null;X.phase='draw'};
+  X.afterDeal=()=>{X.secret=null;let o=X.ids.slice();for(let k=0;k<20&&o[0]===X.fake;k++)o=shuffle(o);X.seq=[];const per=nc('fau').fauPer||1,o2=[];o.forEach(i=>{for(let q=0;q<per;q++)o2.push(i)});for(let t=0;t<nc('fau').fauTurns;t++)X.seq=X.seq.concat(o2);X.k=0;X.cur=null;X.phase='draw'};
   X.i=0;X.phase='pass';sfx.tap();renderNx();
 }
 function fauPaint(cv,extra){const ctx=cv.getContext('2d'),w=cv.width;ctx.clearRect(0,0,w,w);ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=w*.014;
@@ -3090,7 +3099,7 @@ function fauRender(b){
     <button class="btn ghost small" onclick="fauNew();sfx.tap();renderNx()">🔄 Autre thème</button><button class="btn" onclick="fauDeal()">🎲 Distribuer les rôles</button>`;
   }else if(X.phase==='draw'){
     const id=X.seq[X.k],p=playerById(id),tot=X.seq.length;
-    b.innerHTML=`${topBar('🎨 '+(X.hid?'Thème secret':esc(X.th.name)))}<div class="say">${av(p,46)}<div><b>${esc(p.name)}, à toi !</b><span class="hint" style="margin:0">UN seul trait, sans lever le doigt · trait ${X.k+1}/${tot}</span></div></div>
+    b.innerHTML=`${topBar('🎨 '+(X.hid?'Thème secret':esc(X.th.name)))}<div class="say">${av(p,46)}<div><b>${esc(p.name)}, à toi !</b><span class="hint" style="margin:0">${X.seq[X.k-1]===id&&X.seq[X.k+1]!==id?'2e trait de ton tour':X.seq[X.k+1]===id?'1er de tes 2 traits':'UN seul trait'}, sans lever le doigt · trait ${X.k+1}/${tot}</span></div></div>
     <canvas id="fauCv" class="fcv"></canvas>
     ${X.cur?`<div class="row"><button class="btn ghost small" onclick="X.cur=null;sfx.tap();renderNx()">↩️ Refaire</button><button class="btn cy small" onclick="fauNext()">${X.k<tot-1?'✅ Au suivant':'✅ Fini, on vote !'}</button></div>`:'<div class="hint center">Dessine ton trait dans le cadre 👆</div>'}`;
     fauBind();
@@ -3114,13 +3123,13 @@ function fauRender(b){
     const rp=nc('fau').fauReplay&&X.strokes.length;
     b.innerHTML=`<div class="banner">${X.title}</div><canvas id="fauCv" class="fcv small"></canvas>
     ${rp?`<div class="hint center" id="fauCap" style="font-weight:800;min-height:20px"></div><button class="btn ghost small tvhide" onclick="fauReplay()">🎬 Revoir les tracés</button>`:''}
-    <div class="wordsbox"><div>Le mot : <b>${esc(X.word)}</b></div>${X.hid?`<div class="hint" style="margin:4px 0 0">🤫 Le thème secret était : <b>${esc(X.th.emoji+' '+X.th.name)}</b></div>`:''}<div class="hint" style="margin:4px 0 0">Imposteur : ${esc(playerById(X.fake).name)}</div></div>
+    <div class="wordsbox"><div>Le mot : <b>${esc(X.word)}</b></div>${X.hid?`<div class="hint" style="margin:4px 0 0">🤫 Le thème secret était : <b>${esc(X.th.emoji+' '+X.th.name)}</b></div>`:''}<div class="hint" style="margin:4px 0 0">Imposteur : ${esc(playerById(X.fake).name)}${X.close?` · son mot proche : <b>${esc(X.near)}</b>`:''}</div></div>
     ${gainList(X.ids,id=>id===X.fake?'<span class="tag imp">Imposteur</span>':'')}${nxEndBtns('🔁 Manche suivante','fauRpStop();fauNew();renderNx()')}`;
     fauBind();
   }
 }
 function fauNext(){X.strokes.push(X.cur);X.cur=null;X.k++;sfx.tap();if(X.k>=X.seq.length){X.phase='vote';X.acc=null}renderNx()}
-function fauReveal(){if(X.acc===X.fake){X.phase='guess';sfx.ok();vibe([60,40,60])}else{addPts(X.fake,2);X.title=`🎭 ${esc(playerById(X.fake).name)} s'en sort !`;X.phase='res';sfx.bad()}renderNx()}
+function fauReveal(){if(X.acc===X.fake&&X.close){fauEnd(false);return}if(X.acc===X.fake){X.phase='guess';sfx.ok();vibe([60,40,60])}else{addPts(X.fake,2);X.title=`🎭 ${esc(playerById(X.fake).name)} s'en sort !`;X.phase='res';sfx.bad()}renderNx()}
 function fauEnd(found){if(found){addPts(X.fake,2);X.title='🎭 Démasqué… mais il a trouvé le mot !';sfx.bad()}else{X.ids.forEach(id=>{if(id!==X.fake)addPts(id,1)});X.title='🎉 Imposteur démasqué !';sfx.win()}X.phase='res';renderNx()}
 
 /* ================== LA JAUGE ================== */
@@ -3232,10 +3241,14 @@ function quiReveal(){const t={};Object.values(X.votes).forEach(id=>t[id]=(t[id]|
 
 /* ================== CHRONO AVEUGLE ================== */
 function chrStart(){X.wins={};X.ids.forEach(id=>X.wins[id]=0);X.round=0;chrRound()}
-function chrRound(){const c=nc('chr');X.round++;X.mode=c.chrMode;X.vis=c.chrVis;X.goal=c.chrGoal;chrCancel();
+function chrRound(){const c=nc('chr');X.round++;X.mode=c.chrMode;X.vis=c.chrVis;X.goal=c.chrGoal;chrCancel();X.imp=null;X.acc=null;X.impRes=null;
+  if(c.chrMode==='stop'&&c.chrImp&&X.ids.length>=3){X.imp=fairPick(X.ids,1)[0];fairNote([X.imp],X.ids);X.impK=c.chrImpK==='rand'?rnd(['fake','none']):c.chrImpK;X.rate=X.impK==='fake'?(Math.random()<.5?.55:1.8):1}
   if(X.mode==='guess'){X.master=X.ids[(X.round-1)%X.ids.length];X.real=null;X.guess={};X.phase='cready'}
   else{X.target=c.chrTarget||(5+Math.floor(Math.random()*16));X.k=0;X.res={};X.order=shuffle(X.ids);X.phase='cpass'}}
 function chrCancel(){if(X&&X.raf){cancelAnimationFrame(X.raf);X.raf=null}}
+/* mode imposteur : ce que voit chaque joueur (1 s de chrono pour tous, faux ou absent pour l'imposteur) */
+const chrV=id=>X.imp?(id===X.imp&&X.impK==='none'?'none':'flash'):X.vis;
+const chrRate=id=>X.imp&&id===X.imp&&X.impK==='fake'?X.rate:1;
 const chrBoard=()=>`<div class="mini">${X.ids.map(id=>{const p=playerById(id);return `<div>${av(p,26)}${X.wins[id]}</div>`}).join('')}</div><div class="hint center" style="margin-top:0">Premier à ${X.goal} point${X.goal>1?'s':''}</div>`;
 function chrRender(b){
   const hd='Manche '+X.round;
@@ -3256,16 +3269,23 @@ function chrRender(b){
   }else if(X.phase==='cgo'){
     const p=playerById(X.order[X.k]);
     b.innerHTML=`${topBar(esc(p.name),av(p,40))}${chrBoard()}<div class="bigq">Arrête le chrono pile à<br><span style="font-size:60px;color:var(--cy)">${fmtS(X.target)}</span></div>
-    <div class="hint center">${X.vis==='flash'?'Le chrono s\'affiche 1 seconde, puis disparaît.':'Aucun chrono affiché : tout dans la tête !'}</div>
+    <div class="hint center">${chrV(X.order[X.k])==='flash'?'Le chrono s\'affiche 1 seconde, puis disparaît.':'Aucun chrono affiché : tout dans la tête !'}</div>
     <button class="stopb go" onclick="chrGo()">▶ LANCER</button>`;
   }else if(X.phase==='cstop'){
     const p=playerById(X.order[X.k]);
-    b.innerHTML=`${topBar(esc(p.name),av(p,40))}<div class="hint center">Cible : <b style="color:#fff">${fmtS(X.target)}</b></div><div class="chd" id="chrD">${X.vis==='flash'?'0,00':'???'}</div>
+    b.innerHTML=`${topBar(esc(p.name),av(p,40))}<div class="hint center">Cible : <b style="color:#fff">${fmtS(X.target)}</b></div><div class="chd" id="chrD">${chrV(X.order[X.k])==='flash'?'0,00':'???'}</div>
     <button class="stopb st" onclick="chrHalt()">⏹ STOP</button>`;
-    if(X.vis==='flash')chrFlash();
+    if(chrV(X.order[X.k])==='flash')chrFlash();
+  }else if(X.phase==='cdisc'){
+    b.innerHTML=`${topBar(hd)}<div class="center"><div class="hint center">Cible</div><div class="chd">${fmtS(X.target)}</div></div>
+    ${X.list.map((r,k)=>{const p=playerById(r.id);return `<div class="res" style="animation-delay:${k*.07}s">${av(p,44)}<div class="rt"><b>${esc(p.name)}</b>${r.v==null?'<span class="hint" style="margin:0">pas de réponse</span>':`<span class="hint" style="margin:0">${fmtS(r.v)} · écart ${r.d.toFixed(2).replace('.',',')} s</span>`}</div><div class="pts">${X.win.includes(r.id)?'+1':''}</div></div>`}).join('')}
+    <div class="banner">🎭 Quelqu'un avait un chrono truqué !</div><div class="hint center">Discutez des temps, puis désignez l'imposteur.</div>
+    <div class="vgrid tvhide">${X.ids.map(id=>{const p=playerById(id);return `<button class="vp ${X.acc===id?'on':''}" onclick="X.acc='${id}';sfx.tap();renderNx()">${av(p,54)}${esc(p.name)}</button>`}).join('')}</div>
+    <button class="btn" ${X.acc?'':'disabled'} onclick="chrReveal()">🔍 Révéler</button>`;
   }else if(X.phase==='crev'){
     const over=X.ids.some(id=>X.wins[id]>=X.goal),best=X.ids.filter(id=>X.wins[id]>=X.goal);
     b.innerHTML=`${topBar(hd)}<div class="center"><div class="hint center">${X.mode==='guess'?'Le vrai temps':'La cible'}</div><div class="chd">${fmtS(X.mode==='guess'?X.real:X.target)}</div></div>
+    ${X.imp&&X.impRes?`<div class="banner">🎭 ${esc(playerById(X.imp).name)} était l'imposteur (${X.impK==='fake'?'faux chrono '+(X.rate<1?'trop lent 🐢':'trop rapide 🐇'):'aucun chrono'}) : ${X.impRes.caught?'démasqué ! +1 pour les autres':'il s\'en sort ! +2 pour lui'}</div>`:''}
     ${X.list.map((r,k)=>{const p=playerById(r.id);return `<div class="res" style="animation-delay:${k*.07}s">${av(p,44)}<div class="rt"><b>${esc(p.name)}</b>${r.v==null?'<span class="hint" style="margin:0">pas de réponse</span>':`<span class="hint" style="margin:0">${fmtS(r.v)} · écart ${r.d.toFixed(2).replace('.',',')} s</span>`}${k===X.list.length-1&&X.list.length>2&&r.v!=null?' <span class="tag inn">🐌 le plus loin</span>':''}</div><div class="pts">${X.win.includes(r.id)?'+1':''}</div></div>`}).join('')}
     ${chrBoard()}
     ${over?`<div class="banner">🏆 ${best.map(id=>esc(playerById(id).name)).join(' & ')} gagne la partie !</div>${nxEndBtns('🔁 Nouvelle partie','nxStart()')}`:nxEndBtns('➡️ Manche suivante','chrRound();renderNx()')}`;
@@ -3274,7 +3294,7 @@ function chrRender(b){
 }
 function chrGo(){X.t0=performance.now();X.phase=X.mode==='guess'?'crun':'cstop';beep(880,.08,'square',.1);vibe(30);renderNx()}
 function chrFlash(){const tick=()=>{if(!X||X.g!=='chr'||X.phase!=='cstop'){X&&(X.raf=null);return}const e=(performance.now()-X.t0)/1000,d=$('#chrD');if(!d)return;
-  if(e>=1){d.textContent='???';X.raf=null;return}d.textContent=e.toFixed(2).replace('.',',');X.raf=requestAnimationFrame(tick)};X.raf=requestAnimationFrame(tick)}
+  if(e>=1){d.textContent='???';X.raf=null;return}d.textContent=(e*chrRate(X.order[X.k])).toFixed(2).replace('.',',');X.raf=requestAnimationFrame(tick)};X.raf=requestAnimationFrame(tick)}
 function chrHalt(){const e=(performance.now()-X.t0)/1000;chrCancel();beep(440,.12,'square',.1);vibe(40);
   if(X.mode==='guess'){X.real=e;X.phase='cguess';renderNx();return}
   X.res[X.order[X.k]]=e;toast('Temps enregistré 🤐');if(X.k<X.order.length-1){X.k++;X.phase='cpass';renderNx()}else chrScore(X.target,X.res)}
@@ -3282,7 +3302,10 @@ function chrCheck(){const g={};X.ids.forEach(id=>{const v=parseNum($('#cg_'+id).
 function chrScore(ref,vals){
   X.list=X.ids.map(id=>({id,v:vals[id],d:vals[id]==null?Infinity:Math.abs(vals[id]-ref)})).sort((a,b)=>a.d-b.d);
   const mn=X.list[0].d;X.win=mn===Infinity?[]:X.list.filter(r=>Math.abs(r.d-mn)<.005).map(r=>r.id);
-  X.win.forEach(id=>{X.wins[id]++;addPts(id,1)});X.phase='crev';sfx.ok();renderNx()}
+  X.win.forEach(id=>{X.wins[id]++;addPts(id,1)});X.phase=X.imp?'cdisc':'crev';X.acc=null;sfx.ok();renderNx()}
+function chrReveal(){const caught=X.acc===X.imp;
+  if(caught)X.ids.forEach(id=>{if(id!==X.imp){X.wins[id]++;addPts(id,1)}});else{X.wins[X.imp]+=2;addPts(X.imp,2)}
+  X.impRes={caught};X.phase='crev';caught?sfx.win():sfx.bad();renderNx()}
 
 /* ================== JUSTE ESTIMATION ================== */
 /* [question, réponse, unité, a=animés/g=général, y=année] */
@@ -3490,7 +3513,27 @@ function draStart(){const c=nc('dra');X.size=c.drSize;X.budget={};X.team={};X.id
 const drMine=v=>X.tmOf?X.ids.find(t=>X.tmOf[t].includes(v)):v;
 /* Verdict de l'appli (2 équipes) : puissance cachée, niveau 1 = 4 pts … 4 = 1 pt, non-combattant = 0 */
 const drPow=id=>X.team[id].reduce((s,m)=>s+({1:4,2:3,3:2,4:1}[m.t]||0),0);
-function draVerdict(){X.tally={};X.ids.forEach(id=>X.tally[id]=drPow(id));const mx=Math.max(...X.ids.map(id=>X.tally[id]));X.top=X.ids.filter(i=>X.tally[i]===mx);X.verdict=true;X.top.forEach(i=>addPts(i,2));X.phase='drev';sfx.win();renderNx()}
+function draVerdict(){X.contested=false;X.cres='';X.tally={};X.ids.forEach(id=>X.tally[id]=drPow(id));const mx=Math.max(...X.ids.map(id=>X.tally[id]));X.top=X.ids.filter(i=>X.tally[i]===mx);X.verdict=true;X.top.forEach(i=>addPts(i,2));X.phase='drev';sfx.win();renderNx()}
+/* arguments du verdict : niveau de chaque perso (👑 légendaire … 🧁 non-combattant) et phrase de synthèse */
+const DR_LV={1:['👑','Légendaire',4],2:['🔥','Élite',3],3:['💪','Costaud',2],4:['🙂','Solide',1],n:['🧁','Non-combattant',0]};
+const drSort=id=>X.team[id].slice().sort((a,c)=>(a.t==='n'?9:+a.t)-(c.t==='n'?9:+c.t));
+function drArgs(){return X.ids.map(id=>{const p=playerById(id);return `<div class="tmc ${X.top.includes(id)?'win':''}"><div class="th2">${av(p,34)}${esc(p.name)}<span class="hint" style="margin:0 0 0 auto">⚔️ ${X.tally[id]} pts</span></div>${drSort(id).map(m=>{const l=DR_LV[m.t]||DR_LV.n;return `<div class="pp"><span>${m.e} ${esc(m.n)}</span><span>${l[0]} ${l[1]} · +${l[2]}</span></div>`}).join('')}</div>`}).join('')}
+function drWhy(){
+  const [a,b]=X.ids,nm=id=>playerById(id).name,pl=(n,s)=>n+' '+s+(n>1?'s':'');
+  const desc=id=>{const o=[];['1','2','3','4'].forEach(t=>{const n=X.team[id].filter(m=>String(m.t)===t).length;if(n)o.push(pl(n,DR_LV[t][1].toLowerCase()))});return o.join(', ')||'aucun combattant'};
+  const best=id=>{const m=drSort(id)[0];return m&&m.t!=='n'?m.n+' ('+DR_LV[m.t][1].toLowerCase()+')':'personne de costaud'};
+  if(X.tally[a]===X.tally[b])return `Égalité parfaite à ${X.tally[a]} points de puissance. Ils ont chacun ${desc(a)} (${nm(a)}) et ${desc(b)} (${nm(b)}).`;
+  const w=X.tally[a]>X.tally[b]?a:b,l=w===a?b:a;
+  let s=`${nm(w)} l'emporte ${X.tally[w]} à ${X.tally[l]} : ${desc(w)} contre ${desc(l)} chez ${nm(l)}. Plus forte pièce : ${best(w)} face à ${best(l)}.`;
+  [l,w].forEach(id=>{const nc_=X.team[id].filter(m=>m.t==='n');if(nc_.length)s+=` ${nc_.map(m=>m.n).join(', ')} ${nc_.length>1?'ne rapportent':'ne rapporte'} aucun point chez ${nm(id)} (non-combattant).`});
+  return s}
+function drCv(id,v){X.cv=X.cv||{};X.cv[id]=X.cv[id]===v?undefined:v;sfx.tap();renderNx()}
+function drCvEnd(){
+  const v=X.cv||{},ok=Object.values(v).filter(x=>x===1).length,ko=Object.values(v).filter(x=>x===0).length;
+  X.contested=true;
+  if(ko>ok){X.top.forEach(i=>addPts(i,-2));const nt=X.ids.filter(i=>!X.top.includes(i));nt.forEach(i=>addPts(i,2));X.top=nt;X.cres=`✋ Verdict renversé par le vote (${ko} contre ${ok}) : la victoire change de camp !`;sfx.win();vibe([60,40,60])}
+  else{X.cres=`✅ Verdict maintenu (${ok} pour, ${ko} contre).`;sfx.ok()}
+  X.phase='drev';renderNx()}
 const drAssigned=()=>X.ids.reduce((s,id)=>s+X.team[id].length,0);
 const drNeed=()=>X.ids.filter(id=>X.team[id].length<X.size);
 const drMax=id=>X.budget[id]-(X.size-X.team[id].length-1);
@@ -3528,9 +3571,19 @@ function draRender(b){
     const me=X.voters[X.vi],mine=drMine(me);
     b.innerHTML=`${topBar(esc(playerById(me).name)+' vote',av(playerById(me),40))}<div class="bigq" style="font-size:22px">Quelle équipe gagne ?</div><div class="hint center">Pas le droit de voter pour la tienne 😏</div>
     ${X.ids.filter(id=>id!==mine).map(id=>`<div onclick="draVote('${id}')" style="cursor:pointer">${drTeam(id)}</div>`).join('')}`;
+  }else if(X.phase==='dcont'){
+    const v=X.cv||{},ok=Object.values(v).filter(x=>x===1).length,ko=Object.values(v).filter(x=>x===0).length,all=X.voters.length;
+    b.innerHTML=`${topBar('✋ Contre-verdict')}<div class="bigq" style="font-size:21px">Le verdict de l'appli est-il juste ?</div>
+    <div class="hint center">${esc(drWhy())}</div>
+    ${X.voters.map(id=>{const p=playerById(id);return `<div class="olm" style="display:flex;align-items:center;gap:8px;margin:6px 0">${av(p,34)}<b style="flex:1">${esc(p.name)}</b><button class="chip ${v[id]===1?'on':''}" onclick="drCv('${id}',1)">👍 Juste</button><button class="chip ${v[id]===0?'on':''}" onclick="drCv('${id}',0)">👎 Injuste</button></div>`}).join('')}
+    <div class="hint center" style="font-weight:800">👍 ${ok} · 👎 ${ko} · ${all-ok-ko} sans avis</div>
+    <button class="btn" ${ok+ko?'':'disabled'} onclick="drCvEnd()">✅ Valider le vote</button>
+    <button class="btn ghost small" onclick="X.phase='drev';sfx.tap();renderNx()">↩️ Annuler</button>`;
   }else if(X.phase==='drev'){
     const unit=X.verdict?'⚔️ puissance':'vote';
     b.innerHTML=`<div class="banner">🏆 ${X.top.map(id=>esc(playerById(id).name)).join(' & ')} ${X.top.length>1?'gagnent':'gagne'} !</div>
+    ${X.verdict?`${X.cres?`<div class="idea" style="font-weight:800">${X.cres}</div>`:''}<div class="sec"><h4>⚖️ Les arguments de l'appli</h4><div class="hint" style="margin:0 0 8px">${esc(drWhy())}</div>${drArgs()}</div>
+    ${X.contested||X.top.length>1?'':'<button class="btn cy" onclick="X.cv={};X.phase=\'dcont\';sfx.tap();renderNx()">✋ Contester le verdict</button>'}`:''}
     ${X.ids.slice().sort((a,c)=>(X.tally[c]||0)-(X.tally[a]||0)).map(id=>`<div class="hint center" style="margin:10px 0 -4px;font-weight:800">${X.tally[id]||0} ${unit}${!X.verdict&&(X.tally[id]||0)>1?'s':''}</div>${drTeam(id,X.top.includes(id))}`).join('')}
     ${nxEndBtns('🔁 Nouvelle draft','nxStart()')}`;
   }
@@ -3755,8 +3808,8 @@ var DR_NEW=[];
    cible de la Jauge…) n'affiche qu'un message neutre. Un nouveau jeu ou une nouvelle phase = l'ajouter ici s'il est public. */
 const TV_PUB={imp:['play','vote','guess','result'],men:['board','endtours','result'],spy:['ask','answer','vote','guess','result'],
   cla:['theme','place','adj','rev'],enc:['theme','bid','go','play','res'],mdp:['play','res'],reg:['theme','board','q','ans','gpick','gconf','res'],per:['theme','board','q','ans','gpick','gconf','res'],
-  alp:['theme','play','res'],fau:['theme','draw','vote','res'],jau:['jguess','jrev'],qui:['qq','qdrum','qrev','bq','bdrum','brev'],chr:['cready','crun','cguess','cgo','cstop','crev'],
-  est:['eq','erev'],fro:['frec'],dra:['dauc','dteams','drev'],not:['intro','play','vote','guess','res']};
+  alp:['theme','play','res'],fau:['theme','draw','vote','res'],jau:['jguess','jrev'],qui:['qq','qdrum','qrev','bq','bdrum','brev'],chr:['cready','crun','cguess','cgo','cstop','cdisc','crev'],
+  est:['eq','erev'],fro:['frec'],dra:['dauc','dteams','dcont','drev'],not:['intro','play','vote','guess','res']};
 const TV_REV={imp:['result'],men:['endtours','result'],spy:['result'],cla:['rev'],enc:['res'],mdp:['res'],reg:['res'],per:['res'],alp:['res'],fau:['res'],jau:['jrev'],qui:['qrev','brev'],chr:['crev'],est:['erev'],fro:['frec'],dra:['drev'],not:['res']};
 const TV_MSG={reveal:'Chacun découvre son secret…',pass:'Distribution en cours…',jsee:'L\'indiceur regarde où est la cible…',jpass:'L\'indiceur va voir la cible…',show:'Les indiceurs regardent le perso… Devineurs, fermez les yeux !',
   fpass:'Prochain joueur sur le front…',fcount:'Le téléphone va sur le front…',fplay:'Faites-lui deviner le mot !',qpass:'Vote secret en cours…',qvote:'Vote secret en cours…',bpass:'Vote secret en cours…',bvote:'Vote secret en cours…','mdp:show2':'Le 2e indiceur regarde son perso… Tout le monde ferme les yeux !',dpass:'Vote secret en cours…',dvote:'Vote secret en cours…',
@@ -3808,7 +3861,7 @@ function tvState(){
   else if(sy)st.turn={k:'say',t:sy.textContent.trim()};
   if(pub)st.html=tvClean(c.box);
   /* v1.17 : Chrono aveugle, option « chrono en direct sur la télé » */
-  if(c.g==='chr'&&(c.ph==='crun'||c.ph==='cstop')&&X.t0&&nc('chr').chrTv){st.live=Math.round((performance.now()-X.t0)/10)/100;
+  if(c.g==='chr'&&(c.ph==='crun'||c.ph==='cstop')&&X.t0&&nc('chr').chrTv&&!X.imp){st.live=Math.round((performance.now()-X.t0)/10)/100;
     const who=playerById(c.ph==='crun'?X.master:X.order[X.k]);st.lmsg=(c.ph==='cstop'?'🎯 Cible : '+fmtS(X.target)+' · ':'')+(who?who.name+' ne regarde pas la télé 🙈':'')}
   if(!pub){
     st.msg=TV_MSG[c.g+':'+c.ph]||TV_MSG[c.ph]||'Phase secrète sur le téléphone';
@@ -5091,6 +5144,8 @@ new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===
 const VIDS={men:['men','@geekytv','Mentaliste spécial frères dans One Piece'],spy:['spy','@geekytv','Trouve l\'espion spécial animés'],cla:['cla','@reydpok','Classement aveugle spécial Dragon Ball'],
   enc:['enc','@geekytv','Combien peux-tu citer de Saiyans ?'],reg:['reg','@rayzo4e','Devine la règle dans Jujutsu Kaisen'],mdp:['mdp','@rayzo4e','Mot de passe version animés'],
   per:['per','@rayzo4e','Devine le perso dans les animés'],alp:['alp','@rayzo4e','Alphabet animés'],chr:['chr','@housem4tes','Chrono aveugle (les yeux bandés)'],not:['not','@rayzo2e','L\'Imposteur sur 10, version animés']};
+/* les vidéos TikTok d'exemple (assets/videos/<jeu>.mp4) ne sont plus dans le dossier : bouton caché tant qu'elles manquent (lecteur gris sinon) */
+const VID_TIK_OK=false;
 let tvVid=null,tvVidN=0;
 function vidBtn(g){const v=VIDS[g];return v?`<button class="btn ghost" style="margin-top:8px" onclick="closeModal();vidOpen('${g}')">🎬 Voir la vidéo TikTok d'exemple <small style="opacity:.7">(${esc(v[1])})</small></button>`:''}
 function vidOpen(g){const v=VIDS[g];if(!v)return;let o=$('#vidov');if(!o){o=document.createElement('div');o.id='vidov';document.body.appendChild(o)}
@@ -5110,7 +5165,7 @@ function vidClose(){const o=$('#vidov');if(o){const e=$('#vidEl');if(e)e.pause()
 
 /* ================== v1.20 ==================
    Notes de mise à jour, anti-répétition durable, catégories partout, « Je connais pas », paires « nom en commun »… */
-const APP_VER='1.49';
+const APP_VER='1.51';
 document.head.insertAdjacentHTML('beforeend',`<style>
 .frz{width:50%;background:transparent;z-index:1;justify-content:flex-end;padding-bottom:58px}
 .frz.l{background:linear-gradient(90deg,#fb923c2e,transparent 75%);align-items:flex-start;padding-left:24px}
@@ -5197,7 +5252,7 @@ function impUnknown(){confirmBox("Tu ne connais pas ce mot ? On en tire un nouve
 function spyUnknown(){confirmBox("Tu ne connais pas ce groupe ? On en tire un nouveau pour tout le monde (avec de nouveaux rôles) et on refait passer le téléphone depuis le début.","Nouveau groupe",()=>{startSpy();toast('🔄 Nouveau groupe : on recommence la distribution')})}
 {const _rsp=renderSpy;renderSpy=function(){_rsp.apply(this,arguments);if(S&&S.phase==='reveal'){const id=S.ids[S.i],noG=S.spies.includes(id)&&!S.spyGroup,nb=$('#nextBtn');if(nb&&!noG)nb.insertAdjacentHTML('beforebegin',unkBtn('spyUnknown'))}}}
 function fauUnknown(){confirmBox("Tu ne connais pas ce mot ? On en tire un nouveau (même thème) pour tout le monde, avec un nouveau imposteur, et on refait la distribution.","Nouveau mot",()=>{const l=X.th.words.filter(w=>w!==X.word);if(l.length)X.word=bagPick('fau_'+X.th.id,l);fauDeal();toast('🔄 Nouveau mot : on recommence la distribution')})}
-{const _rnx=renderNx;renderNx=function(){_rnx.apply(this,arguments);if(X&&X.g==='fau'&&X.phase==='reveal'&&X.ids[X.i]!==X.fake){const nb=$('#nextBtn');if(nb)nb.insertAdjacentHTML('beforebegin',unkBtn('fauUnknown'))}}}
+{const _rnx=renderNx;renderNx=function(){_rnx.apply(this,arguments);if(X&&X.g==='fau'&&X.phase==='reveal'&&(X.ids[X.i]!==X.fake||X.close)){const nb=$('#nextBtn');if(nb)nb.insertAdjacentHTML('beforebegin',unkBtn('fauUnknown'))}}}
 function menReroll(){const id=M.ids[M.i],k=M.own[id],used=new Set(M.chars.map(c=>c.name)),l=(M.pool||[]).filter(x=>!used.has(x));
   if(!l.length){toast('Plus aucun autre perso disponible');return}M.chars[k].name=rnd(l);M.seen=false;sfx.tap();toast('🔄 Nouveau perso : regarde à nouveau');renderMen()}
 
@@ -5315,7 +5370,7 @@ NX_RULES.jau+='<br><br>Dans les réglages, choisis les catégories de jauges (se
   if(X.auto&&X.phase==='cready'){b.innerHTML=`${topBar('Manche '+X.round)}${chrBoard()}<div class="say"><div style="font-size:46px;line-height:1">🤖</div><div><b>L'appli choisit le temps</b><span class="hint" style="margin:0">Elle lance un chrono secret entre 3 et ${nc('chr').chrAutoMax||20} s : un bip au départ, un bip à la fin. Comptez dans votre tête, tout le monde joue !</span></div></div><button class="stopb go" onclick="chrGo()">▶ LANCER</button>`;return}
   if(X.auto&&X.phase==='crun'){b.innerHTML=`${topBar('Manche '+X.round)}<div class="chd pulse">🤫</div><div class="hint center" style="font-size:17px">Ça tourne… comptez dans votre tête !<br>L'appli s'arrête toute seule.</div>`;return}
   return _cR.apply(this,arguments)}}
-NX_RULES.chr+='<br><br><b>🤖 Option</b> : en « Devine la durée », l\'appli peut choisir le temps toute seule (bip au départ, bip à la fin). Pas besoin de maître du temps : tout le monde devine.';
+NX_RULES.chr+='<br><br><b>🎭 Mode imposteur</b> (en « Arrête-toi pile », 3 joueurs minimum) : un joueur secret a un chrono truqué (il défile trop vite ou trop lentement, ou n\'apparaît pas). Une fois que tout le monde a joué, comparez les temps et désignez l\'imposteur. Pas démasqué : +2 pour lui. Démasqué : +1 pour chaque autre.<br><br><b>🤖 Option</b> : en « Devine la durée », l\'appli peut choisir le temps toute seule (bip au départ, bip à la fin). Pas besoin de maître du temps : tout le monde devine.';
 
 /* ---------- Juste Estimation : catégories, nouvelles questions, âge des célébrités calculé au jour près ---------- */
 EST_Q.push(
@@ -5717,7 +5772,7 @@ NX_RULES.fro+='<br><br>📲 Le mouvement se calibre pendant le décompte : tiens
 const vidWho=v=>v[1]==='anim'?'🎞️ Vidéo animée Soirée Virale':v[1]+' sur TikTok';
 vidBtn=function(g){const m=VIDS['m_'+g],v=VIDS[g];let h='';
   if(m)h+=`<button class="btn cy" style="margin-top:8px" onclick="closeModal();vidOpen('m_${g}')">🎞️ Voir la vidéo explicative (animée)</button>`;
-  if(v)h+=`<button class="btn ghost" style="margin-top:8px" onclick="closeModal();vidOpen('${g}')">🎬 Voir la vidéo TikTok d'exemple <small style="opacity:.7">(${esc(v[1])})</small></button>`;return h};
+  if(v&&VID_TIK_OK)h+=`<button class="btn ghost" style="margin-top:8px" onclick="closeModal();vidOpen('${g}')">🎬 Voir la vidéo TikTok d'exemple <small style="opacity:.7">(${esc(v[1])})</small></button>`;return h};
 vidOpen=function(g){const v=VIDS[g];if(!v)return;let o=$('#vidov');if(!o){o=document.createElement('div');o.id='vidov';document.body.appendChild(o)}
   o.dataset.g=g;o.innerHTML=`<div class="vidtop"><b>${v[1]==='anim'?'🎞️':'🎬'} ${esc(v[2])}</b><span>${esc(vidWho(v))}</span></div>
   <video id="vidEl" src="videos/${v[0]}.mp4" controls playsinline autoplay></video>
@@ -6963,6 +7018,8 @@ show('home');
 <script src="hot.js"></script>
 <script src="blind_data.js"></script>
 <script src="blind.js"></script>
+<script src="tier_data.js"></script>
+<script src="tier.js"></script>
 <script src="codenames_data.js"></script>
 <script src="codenames.js"></script>
 <script src="online2.js"></script>

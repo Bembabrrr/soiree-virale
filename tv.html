@@ -76,14 +76,40 @@ body{background-attachment:scroll}
 <div class="tvoff" id="off">📡 Connexion au téléphone…<small>Vérifie que le mode télé est activé dans l'appli et que vous êtes sur le même Wi-Fi.</small></div>
 <div class="tvhint" id="hint">OK / clic = plein écran</div>
 <div id="net" style="position:fixed;left:8px;bottom:6px;font-size:2.2vh;font-weight:800;opacity:.75;z-index:5"></div>
+<div id="sndh" style="display:none;position:fixed;right:2vw;bottom:2vh;z-index:60;padding:1.4vh 2.4vh;border-radius:99px;background:#fe2c55;color:#fff;font-size:3vh;font-weight:900">🔊 Appuie sur OK pour activer le son</div>
 <script>
 var ver = 0, lastKey = '', lastHtml = '', fails = 0, lastS = null, liveBase = 0, liveInt = null;
 function $(id) { return document.getElementById(id); }
 /* v1.48 : chrono calculé par la télé. Horloge recalée sur le téléphone (/now), on garde la mesure la plus rapide. */
 var off0 = 0, best = 1e9, bestAt = 0, lastD = -1, endT = null, endFmt = false;
+/* v1.51 : son (Blind Test) joué par la télé. Le téléphone envoie l'extrait, l'état lecture/pause et l'heure de départ. */
+var sndOk = false, sndAu = null, sndK = null, sndCur = null;
+var SND_SIL = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
+function sndEl() { if (!sndAu) { sndAu = document.createElement('audio'); sndAu.preload = 'auto'; document.body.appendChild(sndAu); } return sndAu; }
+function sndWant() {
+  var sn = sndCur, au = sndEl();
+  if (!sn) { if (sndK !== null) { try { au.pause(); } catch (e) { } sndK = null; } return; }
+  if (sn.k !== sndK) { sndK = sn.k; au.src = sn.u; }
+  if (sn.on) {
+    var t = Math.max(0, (new Date().getTime() + off0 - sn.at) / 1000);
+    try { if (Math.abs(au.currentTime - t) > 1.5) au.currentTime = t; } catch (e) { }
+    var p = au.play();
+    if (p && p.then) p.then(function () { sndOk = true; $('sndh').style.display = 'none'; }, function () { sndOk = false; $('sndh').style.display = 'block'; });
+    else { sndOk = true; }
+  } else {
+    try { au.pause(); if (sn.pos != null && Math.abs(au.currentTime - sn.pos) > .5) au.currentTime = sn.pos; } catch (e) { }
+  }
+}
+function sndUnlock() {
+  var au = sndEl(), keep = au.src;
+  try { au.muted = false; } catch (e) { }
+  if (sndK === null) { au.src = SND_SIL; var p = au.play(); if (p && p.then) p.then(function () { sndOk = true; $('sndh').style.display = 'none'; au.pause(); }, function () { }); }
+  else sndWant();
+}
+setInterval(function () { if (sndCur && sndCur.on) sndWant(); }, 2000);
 function syncNow() {
   var x = new XMLHttpRequest(), t0 = new Date().getTime();
-  x.open('GET', '/now?d=' + lastD + '&t=' + t0, true); x.timeout = 4000;
+  x.open('GET', '/now?d=' + lastD + '&a=' + (sndOk ? 1 : 0) + '&t=' + t0, true); x.timeout = 4000;
   x.onload = function () {
     if (x.status !== 200) return;
     var t1 = new Date().getTime(), rtt = t1 - t0, r;
@@ -164,6 +190,7 @@ function render(s) {
   if (s.m === 'vid') { vidShow(s); return; }
   vidShow(null);
   lastS = s;
+  sndCur = s.snd || null; sndWant();
   $('ttl').innerHTML = esc(s.m === 'idle' ? 'Soirée Virale' : s.t);
   var tu = '';
   if (s.turn) tu = s.turn.k === 'pass' ? '📱 Téléphone : ' + s.turn.t : s.turn.t;
@@ -223,8 +250,8 @@ function fullscreen() {
   try { if (f) f.call(d); } catch (e) { }
   $('hint').style.opacity = 0;
 }
-document.addEventListener('keydown', function (e) { if (e.keyCode === 13) { fullscreen(); vidUnmute(); } });
-document.addEventListener('click', function () { fullscreen(); vidUnmute(); });
+document.addEventListener('keydown', function (e) { if (e.keyCode === 13) { fullscreen(); vidUnmute(); sndUnlock(); } });
+document.addEventListener('click', function () { fullscreen(); vidUnmute(); sndUnlock(); });
 window.addEventListener('resize', function () { fit(); if (lastS) renderBoard(lastS.board); });
 setTimeout(function () { $('hint').style.opacity = 0; }, 12000);
 poll();
